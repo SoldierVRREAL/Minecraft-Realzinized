@@ -1,6 +1,26 @@
 // ================= Version number and the update log ("What's New" on the title screen) =================
-const GAME_VER='3.3';
+const GAME_VER='3.5';
 const NEWS=[
+ ['3.5','November 28, 2026',[
+   'Big structures in new worlds. The Fallen Kingdom: a ruined castle with towers, a courtyard of Ancient Knights, traps (watch the gate, and the floor in front of the keep), a hidden vault behind the throne, and the throne room where the Fallen King waits. He is a boss: he slams the ground and calls knights when he is hurt.',
+   'The Lost Laboratory (an abandoned lab under a small iron hatch), Sky Ruins (floating islands high above the land with a ruined temple), the Underground City (a huge cavern with streets, houses and a tower, reached by a long stairway) and Deserted Pirate Ships at sea.',
+   'Villages: cliff villages on hillsides and swamp villages on stilts, with villagers. Right click a villager to trade: farmers, librarians, priests and butchers each have their own trades.',
+   'Secret bases: the Waterfall Hideout, the Mountain Bunker, the Giant Tree Base, the Hollow Mountain Base, the Fake Lava Pool, the Hidden Library, the Bedrock Laboratory, the Ocean Floor Bunker, the Abandoned Mine Base, and a lab hidden under a carpet in a cliff village. Each one is hidden in its own way.',
+   'New command for operators (or when you play alone): /locate <structure> tells you where the nearest one is. Type /help for the names.',
+   'Structures only appear in worlds made from this version on, so nothing lands on top of what you have already built.']],
+ ['3.4','November 28, 2026',[
+   'Eight new biomes in new worlds: Crimsonwood Forest, Crystal Fields, Frozen Hollow, Ashlands, Forgotten Jungle, Dreamshroom Woods, Bone Valley and the Abyssal Reef deep in the ocean.',
+   'Crimsonwood Forest: dark red trees, red leaves drifting down and a red mist at sunset. Old ruins lie buried under the trees: look for a broken pillar and a hole hung with vines.',
+   'Crystal Fields: meadows of glowing blue grass and giant crystals. Crystal caves hide underground. Frozen Hollow: frozen trees, frozen lakes, abandoned frozen villages, and Frost Ore deep in the stone.',
+   'Ashlands: black ash, volcanoes with lava in their craters, rivers of lava, and ash storms that roll in and blot out the sun. Forgotten Jungle: giant trees hung with vines, overgrown temples, ruined bridges and villages on stilts.',
+   'Dreamshroom Woods: giant glowing purple mushrooms in a purple mist, and mushroom houses. Brew Dreamshroom Spores for a Potion of Night Vision. Bone Valley: bone-covered hills, giant fossils, and fossil caves with Ancient Relics.',
+   'Abyssal Reef: the ocean floor drops away into glowing coral and giant sunken ruins of prismarine.',
+   'New creatures: the Moss Golem (a peaceful forest protector that fights monsters), the Cave Merchant (a rare trader deep underground: right click him), the Void Stalker (it teleports behind you), the Crystal Beetle, the Ash Walker (its hits set you alight), the Deep Sea Guardian (it fires a beam), the Dream Fox (tame it with Sweet Berries) and the Ancient Knight.',
+   'New blocks: Crimsonwood logs, planks and leaves, Glowing Blue Grass, Frost Ore, Black Ash, Dream Moss, Dreamshroom caps and plants, and glowing coral.',
+   'Realms: leaving and joining back keeps everything you had: your inventory, armour, off-hand item, XP, health, where you were and which dimension. This also works when a different player has taken over hosting, or when the Realm is opened again from someone\'s copy.',
+   'Signing in: there is a Sign In button on the title screen, under your character next to Dressing Room (it shows your name once you are signed in). Your name and password are your account on every device. Hosting a server now asks you to sign in too.',
+   'Your off-hand item and (on servers) your XP and dimension are now saved when you leave a world.',
+   'Fixed: "Invulnerability has worn off! Fight!" no longer pops up in Survival worlds.']],
  ['3.3','November 28, 2026',[
    'Realms! When you open a world to a server, set Realm to On and it stays online after you leave: the player who has been on the longest takes over hosting at once, and everyone carries on.',
    'Everyone who plays on a Realm keeps a copy of it. When nobody is on, anyone who has played there can open it again: just join it from the server list as usual and your game hosts it.',

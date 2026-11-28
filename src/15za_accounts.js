@@ -76,7 +76,7 @@ accLoad();accShowName();
 // the host checks it before letting them in
 const ACC_SEEN=new Map();
 async function accCheck(from,d){const C=SRV.cfg;if(!C)return null;C.accounts=C.accounts||{};const nm=String(d.n||'').trim().slice(0,16),lo=accLo(nm);const a=d.acc;
-  if(!a||typeof a.pub!=='string'||typeof a.sig!=='string'||typeof a.ts!=='number')return 'You need to sign in to join servers.\nPress Sign In (in Options, under Profile) and choose a password.';
+  if(!a||typeof a.pub!=='string'||typeof a.sig!=='string'||typeof a.ts!=='number')return 'You need to sign in to join servers.\nPress Sign In on the title screen and choose a password.';
   if(Math.abs(Date.now()-a.ts)>10*60000)return 'Could not check your sign-in: your device\'s clock is more than 10 minutes off.\nFix the date and time and try again.';
   const now=Date.now();for(const [k,t] of ACC_SEEN)if(now-t>12*60000)ACC_SEEN.delete(k);
   if(ACC_SEEN.has(a.sig)||!(await accVerify(a.pub,accMsg(accRoom(),lo,net.myId,a.ts),a.sig)))return 'Could not check your sign-in. Try joining again.';

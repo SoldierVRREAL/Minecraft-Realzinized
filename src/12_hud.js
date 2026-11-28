@@ -45,7 +45,7 @@ function drawHUD(){
   else if(showDebug){}
   else if(MATCH.mode==='br')drawBRHud();
   else if(MG_MODES[MATCH.mode])mgHudTop();
-  else drawBattleTop();
+  else if(MATCH.mode!=='survival')drawBattleTop();
   // kill feed
   // kill messages and chat share the console chat area: left side, just above the HUD, newest at the bottom
   {const G=hudGeom(),x0=Math.round(W*.05),lh=20,lines=[];for(let i=feed.length-1;i>=0;i--)lines.push([feed[i].txt,'#ffffff',Math.min(1,feed[i].t)]);

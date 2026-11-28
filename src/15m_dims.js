@@ -19,7 +19,7 @@ function dimMapInfo(dim){const sp=SURV.spawn||[0,70,0];
 
 // ---------- starting, saving and joining ----------
 {const b0=beginSurvival;beginSurvival=function(o){const X=START_EXTRA||{};START_EXTRA=null;
-    dimResetAll();GENV=o.gen!=null?o.gen:X.gen!=null?X.gen:2;INF_WY=dimWY('overworld');structSeed=null;lootDone.clear();
+    dimResetAll();GENV=o.gen!=null?o.gen:X.gen!=null?X.gen:2;try{cellCache2.clear();featCache2.clear();if(typeof bio3Reset==="function")bio3Reset();}catch(e){}INF_WY=dimWY('overworld');structSeed=null;lootDone.clear();
     b0(o);
     const dims=o.dims||X.dims||{};for(const d of XDIMS){const s=dims[d];if(!s)continue;const L=dimLive(d);L.edits=editsFromJSON(s.edits);for(const [k,items] of s.chests||[]){const [x,y,z]=k.split(',').map(Number);L.chests.set(k,{x,y,z,rot:null,lid:0,lidPrev:0,items});}L.furn=new Map(s.furn||[]);}
     if(o.dragon||X.dragon)DRAGON_STATE=Object.assign(DRAGON_STATE,o.dragon||X.dragon);
