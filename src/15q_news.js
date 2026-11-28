@@ -1,6 +1,11 @@
 // ================= Version number and the update log ("What's New" on the title screen) =================
-const GAME_VER='3.5';
+const GAME_VER='3.6';
 const NEWS=[
+ ['3.6','November 28, 2026',[
+   'Waypoints: press B (or Waypoints in the game menu), type a name like Home and press Add here. The waypoint shows on your screen with its name and how far away it is; when it is behind you, an arrow at the edge of the screen points the way.',
+   'Give each waypoint a colour, rename it, hide it or delete it. Turn them all off with Show on screen. In Creative, Go takes you there.',
+   'Where you last died is marked by itself (Last death).',
+   'Waypoints are saved with your player: in your worlds, and on servers and Realms too. Other players don\'t see yours.']],
  ['3.5','November 28, 2026',[
    'Big structures in new worlds. The Fallen Kingdom: a ruined castle with towers, a courtyard of Ancient Knights, traps (watch the gate, and the floor in front of the keep), a hidden vault behind the throne, and the throne room where the Fallen King waits. He is a boss: he slams the ground and calls knights when he is hurt.',
    'The Lost Laboratory (an abandoned lab under a small iron hatch), Sky Ruins (floating islands high above the land with a ruined temple), the Underground City (a huge cavern with streets, houses and a tower, reached by a long stairway) and Deserted Pirate Ships at sea.',
