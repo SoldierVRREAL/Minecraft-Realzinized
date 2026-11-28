@@ -177,6 +177,7 @@ Click the Battle title, or press left or right on it, to switch to Battle Royale
 | 1-9 / wheel | Hotbar |
 | E | Inventory (move stacks with the mouse) |
 | C | Crafting (Survival) |
+| B | Waypoints (Survival) |
 | Q | Drop item |
 | F3 | Debug screen |
 | Esc | Pause (Leave Game saves your world) |
@@ -265,6 +266,15 @@ Every block, item, mob and armour texture now comes from the resource pack or is
 - **Blocks:** pink petals and crystal clusters have new tiles. Every other block was already from the pack or recoloured from it.
 - **Screens:** the furnace flame and the arrows in the furnace and the crafting table come from the pack's furnace screen.
 - If you load a newer resource pack that has its own picture for one of these items, the pack's picture is used.
+
+## Waypoints (version 3.6)
+
+Press **B** (or **Waypoints** in the game menu) to open your waypoints. Type a name (like *Home*), pick a colour and press **Add here** to mark where you are standing.
+
+- Each waypoint shows on your screen as a diamond with its name and distance (*Home 152 m*). When it is behind you or off to the side, an arrow at the edge of the screen points the way. Waypoints in another dimension aren't drawn; the list says which dimension they are in.
+- In the list you can **Hide**, **Rename** or **Delete** each one, or turn them all off with **Show on screen**. In Creative, **Go** teleports you there.
+- Where you last died is marked by itself (**Last death**).
+- Waypoints are saved with your player (in your worlds, and with your player data on servers and Realms), so they follow you, and other players don't see them. The code is in `15zm_waypoints.js`.
 
 ## Structures, villages and secret bases (version 3.5)
 
@@ -558,6 +568,7 @@ python3 build.py
 | `15zj_mobs3.js` | The eight new creatures: models, skins, behaviour, the Cave Merchant's trades, where they spawn |
 | `15zk_structs.js` | Big structures (the Fallen Kingdom, the Lost Laboratory, Sky Ruins, the Underground City, pirate ships), villages, the Fallen King, villagers and trading |
 | `15zl_bases.js` | The secret bases, Fake Lava and `/locate` |
+| `15zm_waypoints.js` | Waypoints: markers and distances on screen, the list (B) |
 | `16_guard.js` | Anti-cheat |
 
 ## Coming next
