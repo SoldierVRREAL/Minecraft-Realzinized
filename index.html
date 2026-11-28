@@ -5234,7 +5234,7 @@ function drawHUD(){
   else if(showDebug){}
   else if(MATCH.mode==='br')drawBRHud();
   else if(MG_MODES[MATCH.mode])mgHudTop();
-  else drawBattleTop();
+  else if(MATCH.mode!=='survival')drawBattleTop();
   // kill feed
   // kill messages and chat share the console chat area: left side, just above the HUD, newest at the bottom
   {const G=hudGeom(),x0=Math.round(W*.05),lh=20,lines=[];for(let i=feed.length-1;i>=0;i--)lines.push([feed[i].txt,'#ffffff',Math.min(1,feed[i].t)]);
@@ -6324,7 +6324,7 @@ function captureThumb(){try{const c=mkCanvas(192,108),g=c.getContext('2d');const
   const url=c.toDataURL('image/jpeg',.72);if(!SURV.meta)return;const l=worldList();const m=l.find(x=>x.id===SURV.meta.id);if(m){m.thumb=url;m.day=GZ.day;saveWorldList(l);}}catch(e){}}
 $('saveBtn').addEventListener('click',()=>{if(saveWorld()){SURV.toast={t:3,txt:'Game saved'};sfx('pick');}else SURV.toast={t:3,txt:'Could not save the game'};$('resumeBtn').click();});
 function playWorld(meta,keepNet){sfx('click');if(!keepNet){if(net){net.leave();net=null;}online=false;}const data=loadWorldData(meta.id);
-  beginSurvival({meta,seed:data&&data.seed!=null?data.seed:meta.seed,edits:data?editsFromJSON(data.edits):new Map(),time:data?data.time:null,day:data&&data.day,spawn:data?data.spawn:null,me:data?data.player:null,chests:data&&data.chests,furn:data&&data.furn,pets:data&&data.pets,gen:data?(data.gen||1):2,dims:data&&data.dims,dragon:data&&data.dragon,bed:data&&data.bed});}
+  beginSurvival({meta,seed:data&&data.seed!=null?data.seed:meta.seed,edits:data?editsFromJSON(data.edits):new Map(),time:data?data.time:null,day:data&&data.day,spawn:data?data.spawn:null,me:data?data.player:null,chests:data&&data.chests,furn:data&&data.furn,pets:data&&data.pets,gen:data?(data.gen||1):4,dims:data&&data.dims,dragon:data&&data.dragon,bed:data&&data.bed});}
 $('wCreate').addEventListener('click',()=>{const meta=newWorldMeta($('w_name').value,$('w_seed').value,$('w_mode').value);$('w_seed').value='';playWorld(meta);});
 $('wBack').addEventListener('click',()=>{sfx('click');hide('worldPanel');show('menu');});
 $('w_gfx').addEventListener('change',()=>{applyPreset($('w_gfx').value);});
@@ -8215,7 +8215,7 @@ function dimMapInfo(dim){const sp=SURV.spawn||[0,70,0];
 
 // ---------- starting, saving and joining ----------
 {const b0=beginSurvival;beginSurvival=function(o){const X=START_EXTRA||{};START_EXTRA=null;
-    dimResetAll();GENV=o.gen!=null?o.gen:X.gen!=null?X.gen:2;INF_WY=dimWY('overworld');structSeed=null;lootDone.clear();
+    dimResetAll();GENV=o.gen!=null?o.gen:X.gen!=null?X.gen:2;try{cellCache2.clear();featCache2.clear();if(typeof bio3Reset==="function")bio3Reset();}catch(e){}INF_WY=dimWY('overworld');structSeed=null;lootDone.clear();
     b0(o);
     const dims=o.dims||X.dims||{};for(const d of XDIMS){const s=dims[d];if(!s)continue;const L=dimLive(d);L.edits=editsFromJSON(s.edits);for(const [k,items] of s.chests||[]){const [x,y,z]=k.split(',').map(Number);L.chests.set(k,{x,y,z,rot:null,lid:0,lidPrev:0,items});}L.furn=new Map(s.furn||[]);}
     if(o.dragon||X.dragon)DRAGON_STATE=Object.assign(DRAGON_STATE,o.dragon||X.dragon);
@@ -8929,8 +8929,28 @@ function showEndCredits(done){document.exitPointerLock&&document.exitPointerLock
 {const r0=render;let last=0;render=function(){const now=performance.now()/1000;if(last)animTiles(Math.min(.1,now-last));last=now;return r0.apply(this,arguments);};}
 
 // ================= Version number and the update log ("What's New" on the title screen) =================
-const GAME_VER='3.3';
+const GAME_VER='3.5';
 const NEWS=[
+ ['3.5','November 28, 2026',[
+   'Big structures in new worlds. The Fallen Kingdom: a ruined castle with towers, a courtyard of Ancient Knights, traps (watch the gate, and the floor in front of the keep), a hidden vault behind the throne, and the throne room where the Fallen King waits. He is a boss: he slams the ground and calls knights when he is hurt.',
+   'The Lost Laboratory (an abandoned lab under a small iron hatch), Sky Ruins (floating islands high above the land with a ruined temple), the Underground City (a huge cavern with streets, houses and a tower, reached by a long stairway) and Deserted Pirate Ships at sea.',
+   'Villages: cliff villages on hillsides and swamp villages on stilts, with villagers. Right click a villager to trade: farmers, librarians, priests and butchers each have their own trades.',
+   'Secret bases: the Waterfall Hideout, the Mountain Bunker, the Giant Tree Base, the Hollow Mountain Base, the Fake Lava Pool, the Hidden Library, the Bedrock Laboratory, the Ocean Floor Bunker, the Abandoned Mine Base, and a lab hidden under a carpet in a cliff village. Each one is hidden in its own way.',
+   'New command for operators (or when you play alone): /locate <structure> tells you where the nearest one is. Type /help for the names.',
+   'Structures only appear in worlds made from this version on, so nothing lands on top of what you have already built.']],
+ ['3.4','November 28, 2026',[
+   'Eight new biomes in new worlds: Crimsonwood Forest, Crystal Fields, Frozen Hollow, Ashlands, Forgotten Jungle, Dreamshroom Woods, Bone Valley and the Abyssal Reef deep in the ocean.',
+   'Crimsonwood Forest: dark red trees, red leaves drifting down and a red mist at sunset. Old ruins lie buried under the trees: look for a broken pillar and a hole hung with vines.',
+   'Crystal Fields: meadows of glowing blue grass and giant crystals. Crystal caves hide underground. Frozen Hollow: frozen trees, frozen lakes, abandoned frozen villages, and Frost Ore deep in the stone.',
+   'Ashlands: black ash, volcanoes with lava in their craters, rivers of lava, and ash storms that roll in and blot out the sun. Forgotten Jungle: giant trees hung with vines, overgrown temples, ruined bridges and villages on stilts.',
+   'Dreamshroom Woods: giant glowing purple mushrooms in a purple mist, and mushroom houses. Brew Dreamshroom Spores for a Potion of Night Vision. Bone Valley: bone-covered hills, giant fossils, and fossil caves with Ancient Relics.',
+   'Abyssal Reef: the ocean floor drops away into glowing coral and giant sunken ruins of prismarine.',
+   'New creatures: the Moss Golem (a peaceful forest protector that fights monsters), the Cave Merchant (a rare trader deep underground: right click him), the Void Stalker (it teleports behind you), the Crystal Beetle, the Ash Walker (its hits set you alight), the Deep Sea Guardian (it fires a beam), the Dream Fox (tame it with Sweet Berries) and the Ancient Knight.',
+   'New blocks: Crimsonwood logs, planks and leaves, Glowing Blue Grass, Frost Ore, Black Ash, Dream Moss, Dreamshroom caps and plants, and glowing coral.',
+   'Realms: leaving and joining back keeps everything you had: your inventory, armour, off-hand item, XP, health, where you were and which dimension. This also works when a different player has taken over hosting, or when the Realm is opened again from someone\'s copy.',
+   'Signing in: there is a Sign In button on the title screen, under your character next to Dressing Room (it shows your name once you are signed in). Your name and password are your account on every device. Hosting a server now asks you to sign in too.',
+   'Your off-hand item and (on servers) your XP and dimension are now saved when you leave a world.',
+   'Fixed: "Invulnerability has worn off! Fight!" no longer pops up in Survival worlds.']],
  ['3.3','November 28, 2026',[
    'Realms! When you open a world to a server, set Realm to On and it stays online after you leave: the player who has been on the longest takes over hosting at once, and everyone carries on.',
    'Everyone who plays on a Realm keeps a copy of it. When nobody is on, anyone who has played there can open it again: just join it from the server list as usual and your game hosts it.',
@@ -10581,7 +10601,7 @@ accLoad();accShowName();
 // the host checks it before letting them in
 const ACC_SEEN=new Map();
 async function accCheck(from,d){const C=SRV.cfg;if(!C)return null;C.accounts=C.accounts||{};const nm=String(d.n||'').trim().slice(0,16),lo=accLo(nm);const a=d.acc;
-  if(!a||typeof a.pub!=='string'||typeof a.sig!=='string'||typeof a.ts!=='number')return 'You need to sign in to join servers.\nPress Sign In (in Options, under Profile) and choose a password.';
+  if(!a||typeof a.pub!=='string'||typeof a.sig!=='string'||typeof a.ts!=='number')return 'You need to sign in to join servers.\nPress Sign In on the title screen and choose a password.';
   if(Math.abs(Date.now()-a.ts)>10*60000)return 'Could not check your sign-in: your device\'s clock is more than 10 minutes off.\nFix the date and time and try again.';
   const now=Date.now();for(const [k,t] of ACC_SEEN)if(now-t>12*60000)ACC_SEEN.delete(k);
   if(ACC_SEEN.has(a.sig)||!(await accVerify(a.pub,accMsg(accRoom(),lo,net.myId,a.ts),a.sig)))return 'Could not check your sign-in. Try joining again.';
@@ -11927,6 +11947,1079 @@ addEventListener('pagehide',()=>{try{if(realmHosting()&&net){realmKeepRoom();sav
 {const w0=renderWorldList;renderWorldList=function(){const l0=worldList;worldList=()=>l0().filter(w=>!w.realm);try{return w0();}finally{worldList=l0;}};}
 {const h0=dlgHost;dlgHost=function(where){const l0=worldList;worldList=()=>l0().filter(w=>!w.realm);try{return h0(where);}finally{worldList=l0;}};}
 {const seen={};for(const k in N){if(seen[N[k]])console.error('network code clash: N.'+k+' and N.'+seen[N[k]]+' are both '+N[k]);seen[N[k]]=k;}}
+
+// ================= Keeping your things when you leave and come back =================
+// Your saved player now holds everything: inventory, armour, the item in your off hand, XP, health, hunger, where you are and in
+// which dimension. Before, the off hand and (on servers) your XP and dimension were lost when you left.
+// Realms: everyone's latest player data is shared with everyone on the Realm every few seconds, and the host sends theirs when it
+// leaves. So whoever takes over hosting (or opens the Realm again later from their copy) has your things, not an old copy, and
+// leaving and joining back puts you where you were with what you had.
+{const p0=playerSave;playerSave=function(p){const s=p0(p);if(!s)return s;if(p.off)s.off=p.off;
+  if(p===player){s.xp=XP.total;s.dim=DIM;}s.t=Date.now();return s;};}
+{const b0=beginSurvival;beginSurvival=function(o){const r=b0(o);try{const me=o&&o.me;if(me&&player){player.off=me.off||null;if(me.xp!=null&&!XP.total){XP.total=me.xp;xpRecalc();}}}catch(e){}return r;};}
+// the off hand isn't cleared by the battle-mode start code when it's a survival world we are loading
+{const a0=applyStart;applyStart=function(){const keep=MATCH.mode==='survival'&&player?player.off:null;const r=a0.apply(this,arguments);if(keep&&player&&!player.off)player.off=keep;return r;};}
+
+// ---------- Realms: everyone keeps everyone's latest player data ----------
+REALM.others={};REALM.othersT=0;
+const realmNewer=(a,b)=>!b||!a?!!a:(a.t||0)>=(b.t||0);
+function realmMerge(into,from){for(const k in from||{}){const v=from[k];if(v&&typeof v==='object'&&realmNewer(v,into[k]))into[k]=v;}return into;}
+// all players the host knows about, with itself
+function realmRoster(){const r=Object.assign({},SRV.players||{});if(player)r[realmMe()]=mySave();return r;}
+{const o0=onNetEvent;onNetEvent=function(code,d,from){
+  if(code===N.REALM&&d&&net&&(d.k==='pl'||d.k==='bye')&&from===net.hostId()&&!isHost()){if(d.p&&typeof d.p==='object'){realmMerge(REALM.others,d.p);REALM.othersT=Date.now();}if(d.k==='pl')return;}
+  // the host notes when each player's data came in, so newer always wins
+  if(code===N.PSAVE&&d&&d.d&&typeof d.d==='object'&&!d.d.t)d.d.t=Date.now();
+  return o0(code,d,from);};}
+// the host shares the roster every 8 seconds (and soon after someone joins)
+{let t=4;const t0=survTick;survTick=function(dt){t0(dt);try{if(realmHosting()&&net&&net.list().length>1){t-=dt;if(t<=0){t=8;netSend(N.REALM,{k:'pl',p:realmRoster()});}}}catch(e){}};
+  const o1=onNetEvent;onNetEvent=function(code,d,from){const r=o1(code,d,from);if(code===N.HELLO&&realmHosting())t=Math.min(t,3);return r;};}
+// leaving as host: the goodbye carries everyone's latest data, so the next host has it
+{const s0=netSend;netSend=function(code,data,to){if(code===N.REALM&&data&&data.k==='bye'&&!data.p&&realmHosting())data=Object.assign({},data,{p:realmRoster()});return s0(code,data,to);};}
+// my copy and every copy I take over or open from: the newest data for each player
+{const l0=realmLiveCopy;realmLiveCopy=function(){const d=l0();if(!d)return d;const mine=d.others&&d.others[realmMe()];d.others=realmMerge(Object.assign({},d.others||{}),REALM.others);if(mine)d.others[realmMe()]=mine;return d;};}
+{const k0=realmKeep;realmKeep=function(d){if(d&&d.others)realmMerge(d.others,REALM.others);else if(d)d.others=Object.assign({},REALM.others);return k0(d);};}
+// taking over: the players' data comes from the copy (now up to date); merge in anything newer that arrived meanwhile
+{const b0=realmBecomeHost;realmBecomeHost=function(n,a,d,why){if(d){d.others=realmMerge(Object.assign({},d.others||{}),REALM.others);}const r=b0(n,a,d,why);
+  try{realmMerge(SRV.players,REALM.others);delete SRV.players[realmMe()];}catch(e){}return r;};}
+// leaving a Realm: forget other players' data (it is in the copy now)
+{const t0=toMenu;toMenu=function(){const r=t0.apply(this,arguments);REALM.others={};REALM.othersT=0;return r;};}
+
+// ---------- signing in, from the title screen ----------
+// The account system (15za_accounts.js) was only in Options. Now the title screen has a Sign In button that shows who you are,
+// and hosting a server asks you to sign in too, so your name is yours on your own servers and Realms as well.
+{const dr=$('dressBtn');if(dr){const b=document.createElement('button');b.className='sbtn';b.id='accMenuBtn';b.textContent='Sign In';dr.insertAdjacentElement('afterend',b);
+  b.addEventListener('click',()=>{sfx('click');if(!ACC.name){dlgSignIn(null);return;}
+    dlgShow(`<h3>Account</h3><div class="note" style="font-size:1.15em">Signed in as <b>${esc(ACC.name)}</b></div>
+      <div class="note">Your name and password are your account on every device. Servers and Realms remember you by it: your things are kept under it, and nobody else can join as you.</div>
+      <div class="row"><button class="btn small" data-ok id="acm_ok">Done</button><button class="btn small" id="acm_out">Sign Out</button></div>`,box=>{
+      box.querySelector('#acm_ok').addEventListener('click',()=>{sfx('click');dlgClose();});
+      box.querySelector('#acm_out').addEventListener('click',()=>{sfx('click');accSignOut();dlgClose();});});});}}
+function accMenuLabel(){const b=$('accMenuBtn');if(!b)return;const t=ACC.name?'Signed in: '+ACC.name:'Sign In';if(b.dataset.t===t&&b.firstChild)return;b.dataset.t=t;try{pxSet(b,t,'#404040',false);}catch(e){b.textContent=t;}b.setAttribute('aria-label',t);}
+{const a0=accShowName;accShowName=function(){a0();accMenuLabel();};}
+accMenuLabel();
+// hosting a server (or opening a Realm) needs an account too
+{const h0=dlgHost;dlgHost=function(where){if(!ACC.d){dlgSignIn(()=>dlgHost(where));return;}return h0(where);};}
+
+// ================= Eight new biomes =================
+// Worlds made from version 3.4 on (generator 3) get eight more biomes, placed by climate like the others:
+//   Crimsonwood Forest - dark red trees, falling red leaves, a red mist at sunset, and old ruins buried under the trees
+//   Crystal Fields     - open meadows of glowing blue grass, giant crystals, and crystal caves underground
+//   Frozen Hollow      - snowy hollows with frozen trees, frozen lakes, abandoned frozen villages and Frost Ore
+//   Ashlands           - black ash, volcanoes, rivers of lava and ash storms
+//   Forgotten Jungle   - giant jungle trees hung with vines, overgrown temples, ruined bridges and hidden villages on stilts
+//   Dreamshroom Woods  - giant glowing purple mushrooms, a purple mist, mushroom houses and Dreamshroom spores (for potions)
+//   Bone Valley        - bone-covered hills, giant fossils, fossil caves and ancient relics
+//   Abyssal Reef       - deep parts of the ocean with glowing coral and giant sunken ruins
+// Older worlds keep the land they were made with (the new biomes only appear in generator 3 worlds), so nothing already built moves.
+
+// ---------- blocks ----------
+const BIO3={};   // the new block ids, by name
+{let id=VB.lastId+1;
+  const tile=(name,part)=>{TILE_PACK.push(name);const t=TILE_PACK.length-1;NEWT[t]={k:'bio3',part};return t;};
+  const t={};for(const [n,p] of [['crim_log','bark'],['crim_log_top','ring'],['crim_leaves','leaves'],['crim_planks','planks'],['glowgrass_top','glowgrass'],['glowgrass_side','glowside'],
+    ['frost_ore','frost'],['black_ash','ash'],['dream_moss_top','dmoss'],['dream_moss_side','dside'],['dream_cap','dcap'],['dreamshroom','dshroom'],['coral_cyan','coralC'],['coral_pink','coralP']])t[n]=tile('~'+n,p);
+  const blk=(key,name,col,top,side,bottom,o)=>{def(id,top,side,bottom,o||{});BLOCK_NAMES[id]=name;BLOCK_COL[id]=col;B[key]=id;BIO3[key]=id;return id++;};
+  blk('CRIMSON_LOG','Crimsonwood Log','#6a1a18',t.crim_log_top,t.crim_log,t.crim_log_top);
+  blk('CRIMSON_LEAVES','Crimsonwood Leaves','#9a1c1c',t.crim_leaves,t.crim_leaves,t.crim_leaves,{opaque:false,leaves:true});
+  blk('CRIMSON_PLANKS','Crimsonwood Planks','#8a2a24',t.crim_planks,t.crim_planks,t.crim_planks);
+  blk('GLOW_GRASS','Glowing Blue Grass','#3aa0e8',t.glowgrass_top,t.glowgrass_side,2,{light:7});
+  blk('FROST_ORE','Frost Ore','#a8e0ff',t.frost_ore,t.frost_ore,t.frost_ore,{light:3});
+  blk('BLACK_ASH','Black Ash','#262224',t.black_ash,t.black_ash,t.black_ash);
+  blk('DREAM_MOSS','Dream Moss','#7a4ab0',t.dream_moss_top,t.dream_moss_side,2,{light:4});
+  blk('DREAM_CAP','Dreamshroom Cap','#b060f0',t.dream_cap,t.dream_cap,t.dream_cap,{light:12});
+  blk('DREAMSHROOM','Dreamshroom','#c080ff',t.dreamshroom,t.dreamshroom,t.dreamshroom,{solid:false,opaque:false,cross:true,light:9});
+  blk('CORAL_CYAN','Glowing Cyan Coral','#30e0e0',t.coral_cyan,t.coral_cyan,t.coral_cyan,{light:10});
+  blk('CORAL_PINK','Glowing Pink Coral','#f060c0',t.coral_pink,t.coral_pink,t.coral_pink,{light:10});
+  VB.lastId=id-1;
+  for(const k in BIO3){const b=BIO3[k];item('b'+b,{name:BLOCK_NAMES[b],type:'block',block:b,stack:64,color:BLOCK_COL[b]});}
+  const tm=(b,s)=>MINE_T_X[b]=s;
+  for(const k of ['CRIMSON_LOG','CRIMSON_PLANKS']){AXE_BLOCKS.add(B[k]);tm(B[k],k==='CRIMSON_LOG'?2:2);}
+  tm(B.CRIMSON_LEAVES,.25);MINE_DROP[B.CRIMSON_LEAVES]=null;
+  for(const k of ['GLOW_GRASS','BLACK_ASH','DREAM_MOSS']){SHOVEL_BLOCKS.add(B[k]);tm(B[k],.7);}
+  MINE_DROP[B.GLOW_GRASS]='b'+B.DIRT;MINE_DROP[B.DREAM_MOSS]='b'+B.DIRT;
+  PICK_BLOCKS.add(B.FROST_ORE);tm(B.FROST_ORE,3.2);PICK_LEVEL[B.FROST_ORE]=2;MINE_DROP[B.FROST_ORE]='frost_shard';
+  AXE_BLOCKS.add(B.DREAM_CAP);tm(B.DREAM_CAP,.3);MINE_DROP[B.DREAM_CAP]='dreamshroom_spores';tm(B.DREAMSHROOM,.05);
+  for(const k of ['CORAL_CYAN','CORAL_PINK']){PICK_BLOCKS.add(B[k]);tm(B[k],1.5);}
+  for(const k of ['CRIMSON_LOG','CRIMSON_PLANKS','CRIMSON_LEAVES'])FLAMMABLE.add(B[k]);
+  FLAM[B.CRIMSON_PLANKS]=[5,20];FLAM[B.CRIMSON_LOG]=[5,5];FLAM[B.CRIMSON_LEAVES]=[30,60];
+  if(typeof ORE_XP!=='undefined')ORE_XP[B.FROST_ORE]=[2,5];}
+
+// the tiles come from the pack's own art, recoloured (crimsonwood from the oak, frost ore from iron ore, dream moss from mycelium...)
+const B3P={bark:'1e0606 3a0c0c 561414 70201c 862a24',ring:'2a0808 5a1612 8a2a22 b04838 c86048',leaf:'2a0404 5a0a0a 8a1414 b02020 d03a2a',plank:'3a0e0c 5e1a16 7a2620 943428 aa4232',
+  glow:'0a2a5a 1450a0 2a7ad0 4aa8f0 8ad8ff',frost:'3a7aa8 7ac0e8 aee4ff d8f6ff ffffff',ash:'0e0c0e 18151a 221e22 2e292c 3c3538',dmoss:'2a1240 4a2470 6a3aa0 8a52c8 b07ae8',
+  dcap:'3a0a5a 6a1a9a 9a32d8 c060f8 e8b0ff',dshroom:'3a0a5a 7020b0 a040e8 d080ff f4d0ff',coralC:'04404a 0a7a80 18b0b0 40e0d8 a0fff4',coralP:'4a0a3a 8a1a6a c0308a e858b0 ffa8e0'};
+DV_TILES['~crim_log']=['log_big_oak',i=>dvPal(i,B3P.bark)];
+DV_TILES['~crim_log_top']=['log_oak_top',i=>dvPal(i,B3P.ring)];
+DV_TILES['~crim_leaves']=['leaves_oak',i=>dvPal(i,B3P.leaf)];
+DV_TILES['~crim_planks']=['planks_oak',i=>dvPal(i,B3P.plank)];
+DV_TILES['~glowgrass_top']=['grass_top',i=>dvPal(i,B3P.glow)];
+DV_TILES['~glowgrass_side']=['grass_side',i=>dvPal(i,B3P.glow,(r,g,b)=>g>r+18&&g>b+10)];
+DV_TILES['~frost_ore']=['iron_ore',i=>dvPal(i,B3P.frost,selSat(18))];
+DV_TILES['~black_ash']=['sand',i=>dvPal(i,B3P.ash)];
+DV_TILES['~dream_moss_top']=['mycelium_top',i=>dvPal(i,B3P.dmoss)];
+DV_TILES['~dream_moss_side']=['mycelium_side',i=>dvPal(i,B3P.dmoss,selNotBrown)];
+DV_TILES['~dream_cap']=['mushroom_block_skin_red',i=>dvPal(i,B3P.dcap)];
+DV_TILES['~dreamshroom']=['mushroom_red',i=>dvPal(i,B3P.dshroom)];
+DV_TILES['~coral_cyan']=['prismarine_rough',i=>dvPal(i,B3P.coralC)];
+DV_TILES['~coral_pink']=['prismarine_rough',i=>dvPal(i,B3P.coralP)];
+// without a pack: simple drawn versions on the same palettes
+const B3RAMP={};for(const k in B3P)B3RAMP[k]=B3P[k].split(' ').map(h=>hexRGB('#'+h).map(v=>v*255));
+function b3Ramp(k,v){const P=B3RAMP[k];v=clamp(v,0,.999)*(P.length-1);const i=Math.floor(v),f=v-i;const a=P[i],b=P[Math.min(P.length-1,i+1)];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0,255];}
+function b3TilePx(part,x,y){const h=hash2,n=h(x,y,7301),n2=h(x>>1,y>>1,7302);
+  switch(part){
+  case 'bark':return b3Ramp('bark',.25+((x+(h(0,y>>2,7303)*3|0))%4===0?-.2:0)+n*.35);
+  case 'ring':{const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5));return d>6.5?b3Ramp('bark',.3+n*.3):b3Ramp('ring',.35+((d|0)%2?.2:0)+n*.2);}
+  case 'leaves':return n2<.22?[0,0,0,0]:b3Ramp('leaf',.2+n*.7);
+  case 'planks':return b3Ramp('plank',((y&3)===3?.1:.45)+n*.3+(h(y>>2,(x+(y>>2)*5)>>3,7304)-.5)*.2);
+  case 'glowgrass':return b3Ramp('glow',.3+n*.6);
+  case 'glowside':return y<3+(h(x,0,7305)*3|0)?b3Ramp('glow',.4+n*.5):procTile(2,x,y);
+  case 'frost':return n2>.8?b3Ramp('frost',.4+n*.6):procTile(3,x,y);
+  case 'ash':return b3Ramp('ash',.2+n*.7);
+  case 'dmoss':return b3Ramp('dmoss',.25+n*.65);
+  case 'dside':return y<3+(h(x,0,7306)*2|0)?b3Ramp('dmoss',.3+n*.5):procTile(2,x,y);
+  case 'dcap':return h(x>>2,y>>2,7307)>.82?b3Ramp('dcap',.95):b3Ramp('dcap',.3+n*.5);
+  case 'dshroom':{const cap=y>=3&&y<=8&&Math.abs(x-7.5)<6-Math.max(0,5-y)*.8,stem=y>8&&y<15&&x>=6&&x<=9;return cap?b3Ramp('dshroom',.4+n*.5):stem?[220,200,230,255]:[0,0,0,0];}
+  case 'coralC':return b3Ramp('coralC',.2+n*.6+(n2>.85?.2:0));
+  case 'coralP':return b3Ramp('coralP',.2+n*.6+(n2>.85?.2:0));}
+  return [255,0,255,255];}
+{const prev=procTile;procTile=function(t,x,y){const D=NEWT[t];if(!D||D.k!=='bio3')return prev(t,x,y);return b3TilePx(D.part,x,y);};}
+atlasCanvas=makeProcAtlas();try{reuploadAtlas();}catch(e){}
+
+// ---------- items: Frost Shards, Dreamshroom Spores, the Potion of Night Vision and Ancient Relics ----------
+ni('frost_shard',{name:'Frost Shard',type:'mat',stack:64,color:'#bfe8ff',rc:{src:'diamond',col:'#c8ecff',sel:'all'},tip:['Mined from Frost Ore in the Frozen Hollow']});
+ni('dreamshroom_spores',{name:'Dreamshroom Spores',type:'mat',stack:64,color:'#b070f0',rc:{src:'glowstone_dust',col:'#b878f8',sel:'all'},tip:['From Dreamshroom caps','Brew them for a Potion of Night Vision']});
+item('potion_night_vision',{name:'Potion of Night Vision',type:'potion',color:'#2a2ad0',fx:[['nightvis',180,0]],tex:'item/potion'});
+EFFECT_NAMES.nightvis='Night Vision';EFFECT_COL.nightvis='#1f1fa1';
+BREW.dreamshroom_spores='potion_night_vision';
+ni('ancient_relic',{name:'Ancient Relic',type:'mat',stack:16,color:'#d8a838',rare:true,tip:['A relic from long ago','Found in fossil caves and old ruins']});
+Object.assign(MCA_RAMP,{relicGold:'4a2a06 9a6a14 c89424 e8bc40 fff0a0',relicGem:'0a3a2a 18806a 28b090 50e0b8 b0fff0',relicStone:'2a2620 5a544a 726a5e 8a8274 a49c8e'});
+for(const k of ['relicGold','relicGem','relicStone'])if(typeof MCA_RAMP[k]==='string')MCA_RAMP[k]=MCA_RAMP[k].split(' ').map(mcaHex);
+MCA_ART.ancient_relic={g:["................","......gggg......",".....gggggg.....",".....ggeegg.....",".....geeeeg.....",".....ggeegg.....","......gggg......",".......gg.......","....gggggggg....","...gg.gggg.gg...","...g..gggg..g...",".......gg.......","......gggg......",".....ssssss.....","....ssssssss....","................"],p:{g:'relicGold',e:'relicGem',s:'relicStone'}};
+// crimsonwood works like any other wood
+shapeless(['b'+B.CRIMSON_LOG],'b'+B.CRIMSON_PLANKS,4);PLANKS.push('b'+B.CRIMSON_PLANKS);
+shapeless(['crystal_shard','crystal_shard','crystal_shard','crystal_shard'],'b'+B.CRYSTAL,1);
+{const t=LC_TABS.find(x=>x.name==='Building Blocks')||LC_TABS[0];if(t&&t.entries)t.entries.push(['Crimsonwood',['b'+B.CRIMSON_PLANKS]]);}
+// Night Vision: everything is lit as if by a torch nearby
+{const u0=updateEnv;updateEnv=function(dt){u0(dt);bio3Env(dt);};}
+
+// ---------- the biomes ----------
+BIOMES.push(
+  {k:'crimson',name:'Crimsonwood Forest',base:70,amp:9,sc:95,top:B.GRASS,fill:B.DIRT,trees:0,fog:[.6,.34,.32],fogK:.55,part:'crimleaf',sky:[.55,.38,.44],b3:1},
+  {k:'crystalf',name:'Crystal Fields',base:67,amp:4,sc:130,top:B.GLOW_GRASS,fill:B.DIRT,trees:0,fog:[.6,.82,1],part:'sparkle',sky:[.36,.6,1],b3:1},
+  {k:'hollow',name:'Frozen Hollow',base:65,amp:6,sc:90,top:B.SNOW,fill:B.DIRT,trees:0,fog:[.84,.9,.98],fogK:.7,part:'snow',sky:[.66,.76,.92],cold:true,b3:1},
+  {k:'ashlands',name:'Ashlands',base:67,amp:6,sc:90,top:B.BLACK_ASH,fill:B.BLACK_ASH,trees:0,fog:[.36,.32,.31],fogK:.62,part:'ash',sky:[.36,.32,.32],b3:1},
+  {k:'jungle',name:'Forgotten Jungle',base:70,amp:10,sc:90,top:B.GRASS,fill:B.DIRT,trees:0,fog:[.5,.72,.5],fogK:.5,part:'mote',sky:[.4,.66,.62],b3:1},
+  {k:'dream',name:'Dreamshroom Woods',base:68,amp:7,sc:95,top:B.DREAM_MOSS,fill:B.DIRT,trees:0,fog:[.5,.32,.7],fogK:.4,part:'dreamspore',sky:[.42,.3,.66],b3:1},
+  {k:'bone',name:'Bone Valley',base:71,amp:15,sc:85,top:B.COARSE_DIRT,fill:B.DIRT,trees:0,fog:[.86,.82,.7],fogK:.75,part:'mote',sky:[.6,.66,.8],b3:1},
+  {k:'abyss',name:'Abyssal Reef',base:40,amp:0,sc:100,top:B.SAND,fill:B.SAND,trees:0,fog:[.2,.3,.5],sky:[.4,.55,.85],b3:1});
+BIOMES.forEach((b,i)=>BIO[b.k]=i);
+const B3SET=new Set(BIOMES.map((b,i)=>b.b3?i:-1).filter(i=>i>=0));
+Object.assign(AMB_KIND,{crimleaf:{c:[[.62,.08,.06],[.8,.14,.1],[.48,.05,.05],[.7,.2,.12]],n:240,fall:.8,sway:1.6,size:9},
+  dreamspore:{c:[[.75,.45,1],[.95,.6,1],[.55,.35,.95],[.6,.9,1]],n:320,fall:-.15,sway:.7,size:6,glow:1},
+  ashstorm:{c:[[.3,.28,.28],[.2,.18,.18],[.5,.46,.44],[.95,.45,.12]],n:900,fall:1,sway:3.2,size:8,wind:10}});
+Object.assign(PASSIVE_BY,{crimson:['deer','pig','sheep'],crystalf:['sheep','chicken','deer'],hollow:['sheep','deer'],ashlands:[],jungle:['chicken','pig'],dream:[],bone:[],abyss:[]});
+Object.assign(HOSTILE_BY,{hollow:['ice_wolf'],ashlands:['magma']});
+
+// which biomes each climate gets in generator 3 worlds (the old lists plus the new biomes)
+const CLIMATE3=[
+  [[['taiga',5],['hills',3],['frozen',2],['hollow',3]],[['taiga',6],['frozen',3],['hills',1],['hollow',3]],[['taiga',4],['frozen',3],['redwood',3],['hollow',2]]],
+  [[['plains',6],['hills',2],['sakura',2],['forest',1],['savanna',1],['bone',2],['crystalf',2]],[['forest',6],['birch',4],['plains',4],['sakura',2],['crystal',3],['crimson',3],['crystalf',2]],
+   [['dark',4],['redwood',4],['forest',3],['mushroom',1],['crystal',1],['birch',2],['dream',3],['crimson',2]]],
+  [[['desert',7],['ashen',2],['savanna',2],['ashlands',3],['bone',3]],[['savanna',6],['desert',3],['ashen',1],['plains',2],['ashlands',2],['bone',1],['jungle',2]],
+   [['savanna',3],['mushroom',1],['dark',1],['forest',2],['plains',1],['jungle',7],['dream',1]]]];
+const cellCache3=new Map();
+{const c0=cellBiome2;cellBiome2=function(i,j){if(GENV<3)return c0(i,j);const k=i+','+j;let b=cellCache3.get(k);if(b!=null)return b;const S=WSEED;const px=(i+.5)*VC2,pz=(j+.5)*VC2;
+  const T=fbm(px/1700,pz/1700,S+400,3)+(hash2(i,j,S+402)-.5)*.08,H=fbm(px/1400,pz/1400,S+401,3)+(hash2(i,j,S+403)-.5)*.08;
+  const ti=T<.43?0:T>.57?2:1,hi=H<.44?0:H>.56?2:1;const list=CLIMATE3[ti][hi];let r=hash2(i,j,S+404)*list.reduce((a,e)=>a+e[1],0);b=BIO[list[0][0]];
+  for(const [n,w] of list){if((r-=w)<0){b=BIO[n];break;}}
+  if(Math.hypot(px,pz)<VC2*1.2&&(b===BIO.ashen||b===BIO.mushroom||b===BIO.desert||b===BIO.ashlands||b===BIO.bone||b===BIO.dream||BIOMES[b].cold))b=(i+j)&1?BIO.forest:BIO.plains;
+  if(cellCache3.size>4000)cellCache3.clear();cellCache3.set(k,b);return b;};}
+// new world: forget everything worked out for the last one
+const feat3Cache=new Map(),volc3Cache=new Map();
+function bio3Reset(){cellCache3.clear();feat3Cache.clear();volc3Cache.clear();}
+
+// ---------- the shape of the land: the Abyssal Reef sinks the deep ocean floor; the Ashlands raise volcanoes ----------
+// a volcano stands in most Ashlands cells; its crater is filled with lava up to a level worked out once per volcano
+function volc3(i,j){const k=i+','+j;let v=volc3Cache.get(k);if(v!==undefined)return v;v=null;const S=WSEED;
+  if(cellBiome2(i,j)===BIO.ashlands&&hash2(i,j,S+3310)<.75){const px=(i+.2+.6*hash2(i,j,S+11))*VC2,pz=(j+.2+.6*hash2(i,j,S+12))*VC2;v={px,pz,hgt:34+hash2(i,j,S+3311)*18,r:62+hash2(i,j,S+3312)*24};}
+  if(volc3Cache.size>2000)volc3Cache.clear();volc3Cache.set(k,v);return v;}
+{const c0=colInfo2;colInfo2=function(x,z){const c=c0(x,z);if(GENV<3)return c;const S=WSEED;
+  // abyss: far from land, in big patches; the floor drops a long way
+  if(c.b===BIO.ocean&&c.cont<.33){const a=smooth01(.5,.62,fbm(x/380,z/380,S+3300,3)),dk=a*smooth01(.33,.22,c.cont);
+    if(dk>.12){c.b=c.sb=BIO.abyss;c.h=Math.max(6,c.h-Math.round(20*dk+(fbm(x/26,z/26,S+3301,2)-.5)*5*dk));c.under=true;}}
+  // volcanoes: any Ashlands cell nearby
+  let has=false;for(let k=1;k<18;k+=2)if(PTS2[k]===BIO.ashlands){has=true;break;}
+  if(has&&c.cont>.4&&c.b!==BIO.ocean){const bx=x+(fbm(x/170,z/170,S+1,2)-.5)*110,bz=z+(fbm(x/170,z/170,S+2,2)-.5)*110;const ci=Math.floor(bx/VC2),cj=Math.floor(bz/VC2);
+    for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){const v=volc3(i,j);if(!v)continue;const d=Math.hypot(bx-v.px,bz-v.pz);if(d>=v.r)continue;
+      const land=smooth01(.4,.5,c.cont);const rim=v.hgt*Math.pow(1-7/v.r,1.6);let add;
+      if(d<7){add=rim-(7-d)*1.7;c.lava=Math.max(c.lava,Math.floor(c.h+rim*land)-2);}else add=v.hgt*Math.pow(1-d/v.r,1.6);
+      c.h=Math.min(WY-6,Math.floor(c.h+add*land*(1-c.river)));}
+    c.under=c.h<SEA;if(c.lava>=0&&c.lava<=c.h)c.lava=-1;if(!c.under&&c.b===BIO.river)c.b=c.sb=BIO.ashlands;}
+  return c;};}
+
+// ---------- the land's dressing, after the normal generator has done its part ----------
+function bio3Pass(cx,cz){const x0=cx*16,z0=cz*16,S=WSEED;let any=false;
+  for(let k=0;k<256;k++)if(B3SET.has(GB[k])){any=true;break;}
+  if(any){
+    for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const k=lz*16+lx,b=GB[k];if(!B3SET.has(b))continue;const D=BIOMES[b],x=x0+lx,z=z0+lz,h=GH[k];if(h<2||h+3>=WY)continue;
+      const r=hash2(x,z,S+3320),n=hash2(x,z,S+3321),top=world[idx(x,h,z)],above=world[idx(x,h+1,z)];
+      const put=(y,bb)=>{world[idx(x,y,z)]=bb;};const plant=(bb)=>{if(!above)put(h+1,bb);};const tall=(bb)=>{if(!above&&!world[idx(x,h+2,z)]){put(h+1,bb);put(h+2,bb+1);}};
+      if(GU[k]){if(D.k==='abyss'&&top!==B.WATER){const v=fbm(x/14,z/14,S+3322,2);put(h,v<.42?B.SAND:v<.6?B.GRAVEL:v<.74?B.DARK_PRISM:B.SAND);if(r<.004)put(h,B.SEA_LANTERN);}continue;}
+      switch(D.k){
+      case 'crimson':if(top===B.GRASS){if(fbm(x/10,z/10,S+3323,2)>.63)put(h,B.PODZOL);else if(fbm(x/8,z/8,S+3324,2)<.3)put(h,B.COARSE_DIRT);
+          if(r<.1)plant(B.FERN);else if(r<.17)plant(B.TGRASS);else if(r<.18)plant(B.MUSH_RED);else if(r<.185)tall(B.ROSE_BUSH);else if(r<.19)plant(B.POPPY);}break;
+      case 'crystalf':if(top===B.GLOW_GRASS){if(r<.022)plant(B.CRYSTAL_CLUSTER);else if(r<.06)plant(B.BLUE_ORCHID);else if(r<.075)plant(B.AZURE);}break;
+      case 'hollow':if(top===B.SNOW&&r<.012)plant(B.DEAD_BUSH);break;
+      case 'ashlands':{const steep=Math.abs((GH[k+(lx<15?1:-1)]||h)-h)>2;
+        if(top===B.BLACK_ASH||top===B.BASALT){const v=fbm(x/16,z/16,S+3325,2);if(v>.66)put(h,B.BASALT);else if(v<.3&&n<.05)put(h,B.MAGMA);
+          // rivers of lava winding across the ash
+          const rv=Math.abs(fbm(x/120,z/120,S+3326,3)-.5);if(!steep&&h>SEA+1){if(rv<.016){put(h,B.LAVA);put(h-1,B.BASALT);for(let y=h+1;y<h+4;y++)put(y,0);}else if(rv<.024)put(h,n<.5?B.MAGMA:B.BASALT);}
+          if(r<.015&&world[idx(x,h,z)]===B.BLACK_ASH)plant(B.DEAD_BUSH);}break;}
+      case 'jungle':if(top===B.GRASS){if(r<.22)plant(B.TGRASS);else if(r<.3)plant(B.FERN);else if(r<.33)tall(B.LARGE_FERN);else if(r<.334)plant(B.MELON);else if(r<.34)plant(B.MUSH_BROWN);}break;
+      case 'dream':if(top===B.DREAM_MOSS){if(r<.05)plant(B.DREAMSHROOM);else if(r<.075)plant(B.GLOW_SHROOM);else if(r<.08)plant(B.MUSH_RED);}break;
+      case 'bone':if(top===B.SNOW||top===B.SNOW_GRASS){put(h,n<.5?B.COARSE_DIRT:B.GRAVEL);if(world[idx(x,h-1,z)]===B.SNOW)put(h-1,B.DIRT);}
+        if(world[idx(x,h,z)]!==top||top===B.COARSE_DIRT||top===B.GRASS||top===B.STONE||top===B.GRAVEL){if(h>SEA+16&&fbm(x/9,z/9,S+3327,2)>.56-Math.min(.08,(h-SEA-16)*.004)){put(h,B.BONE);put(h-1,B.BONE);if(n<.5)put(h-2,B.BONE);}
+          else if(fbm(x/11,z/11,S+3328,2)>.62)put(h,B.GRAVEL);if(r<.02&&world[idx(x,h,z)]!==B.BONE)plant(B.DEAD_BUSH);}break;}}
+    // Frost Ore in the stone under the Frozen Hollow
+    if(GB[136]===BIO.hollow)for(let t=0;t<9;t++){let x=x0+(hash3(cx,cz,t,S+3330)*16|0),z=z0+(hash3(cx,cz,t,S+3331)*16|0),y=8+(hash3(cx,cz,t,S+3332)*40|0);const n=3+(hash3(cx,cz,t,S+3333)*4|0);
+      for(let i=0;i<n;i++){if((x>>4)===cx&&(z>>4)===cz&&y>1&&world[idx(x,y,z)]===B.STONE)world[idx(x,y,z)]=B.FROST_ORE;const d=hash3(t,i,cx*31+cz,S+3334)*6|0;if(d===0)x++;else if(d===1)x--;else if(d===2)z++;else if(d===3)z--;else if(d===4)y++;else y--;}}}
+  // the big things: trees, crystals, ruins... (from this chunk and the ones around it, each building only its own part here)
+  for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)for(const f of feat3(cx+dx,cz+dz))build3(f);}
+{const c0=chunkFeatures2;chunkFeatures2=function(cx,cz){const f=c0(cx,cz);if(GENV>=3&&!f._b3){f._b3=1;for(let i=f.length-1;i>=0;i--){const t=f[i].t;if(t==='rportal'||t==='pond')continue;if(B3SET.has(colInfo2(f[i].x,f[i].z).b))f.splice(i,1);}}return f;};}
+{const s0=structApply;structApply=function(dim,cx,cz){if(dim==='overworld'&&GENV>=3&&genCX===cx&&genCZ===cz)try{bio3Pass(cx,cz);}catch(e){console.warn('bio3',e);}return s0(dim,cx,cz);};}
+
+// ---------- where the big things go ----------
+function feat3(cx,cz){const key=ckey(cx,cz);let f=feat3Cache.get(key);if(f)return f;f=[];const S=WSEED;
+  let near=false;for(const [a,b] of [[8,8],[0,0],[15,0],[0,15],[15,15]]){const c=colInfo2(cx*16+a,cz*16+b);if(B3SET.has(c.b)){near=true;break;}}
+  if(near)for(let t=0;t<24;t++){const x=cx*16+(hash3(cx,cz,t,S+3340)*16|0),z=cz*16+(hash3(cx,cz,t,S+3341)*16|0);const c=colInfo2(x,z);if(!B3SET.has(c.b)||c.lava>=0)continue;
+    const k=BIOMES[c.b].k,r=hash3(cx,cz,t,S+3342),r2=hash3(cx,cz,t,S+3343);let type=null,sp=3.2;
+    if(k==='abyss'){if(!c.under)continue;if(r<.3){type='coral';sp=3;}else if(r>.985){type='reefruin';sp=20;}}
+    else{if(c.under||c.beach||c.river>.3)continue;
+      switch(k){
+      case 'crimson':if(r<.55){type='crimtree';sp=r2<.15?7:4;}else if(r>.988){type='crimruin';sp=12;}break;
+      case 'crystalf':if(r<.06){type='gcrystal';sp=8;}else if(r>.982){type='geode';sp=16;}break;
+      case 'hollow':if(r<.3)type='frozen';else if(r>.965){type='icelake';sp=12;}else if(r>.955){type='frozenvil';sp=28;}break;
+      case 'ashlands':if(r<.05)type='burnt';else if(r>.95){type='ashspire';sp=5;}break;
+      case 'jungle':if(r<.75){type=r2<.12?'jgiant':'jtree';sp=type==='jgiant'?7:3;}else if(r>.99){type='jtemple';sp=18;}else if(r>.982){type='jvillage';sp=26;}else if(r>.974){type='jbridge';sp=16;}break;
+      case 'dream':if(r<.3){type='dshroom';sp=6;}else if(r>.978){type='shroomhouse';sp=11;}break;
+      case 'bone':if(r<.06){type='fossil';sp=10;}else if(r>.985){type='bonecave';sp=18;}break;}}
+    if(!type)continue;if(f.some(o=>Math.hypot(o.x-x,o.z-z)<Math.max(sp,o.sp)))continue;f.push({t:type,x,z,y:c.h+1,r:hash3(cx,cz,t,S+3344),sp,b3:1});}
+  if(feat3Cache.size>800)feat3Cache.clear();feat3Cache.set(key,f);return f;}
+
+// ---------- building them ----------
+const g3fill=(x0,y0,z0,x1,y1,z1,b)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)gput(x,y,z,b);};
+const g3ball=(x,y,z,rx,ry,rz,fn)=>{const ix=Math.ceil(rx),iy=Math.ceil(ry),iz=Math.ceil(rz);for(let dy=-iy;dy<=iy;dy++)for(let dz=-iz;dz<=iz;dz++)for(let dx=-ix;dx<=ix;dx++){const d=Math.hypot(dx/rx,dy/ry,dz/rz);if(d<=1)fn(x+dx,y+dy,z+dz,d,dx,dy,dz);}};
+function leafBlob(x,y,z,rad,leaf,R,salt){g3ball(x,y,z,rad,rad*.7,rad,(xx,yy,zz,d)=>{if(d>.82&&R(xx*7+zz*13+yy*3+salt)<.45)return;gsoft(xx,yy,zz,leaf);});}
+function vines(x,y,z,len){for(let i=0;i<len;i++){const b=gget(x,y-i,z);if(b&&b!==B.VINE)break;gput(x,y-i,z,B.VINE);}}
+function build3(f){const {x,y,z}=f;const R=(i)=>hash3(x,z,i,WSEED+3350+(f.r*1000|0));
+  switch(f.t){
+  case 'crimtree':{const big=R(1)<.18;const h=big?11+(R(2)*5|0):6+(R(2)*4|0);const w=big?2:1;
+    for(let i=-1;i<h;i++)for(let a=0;a<w;a++)for(let b=0;b<w;b++)gput(x+a,y+i,z+b,B.CRIMSON_LOG);
+    const cx=x+(w-1)*.5,cz=z+(w-1)*.5;const top=y+h;leafBlob(Math.round(cx),top,Math.round(cz),big?5:3.2,B.CRIMSON_LEAVES,R,1);
+    const nb=big?4:2;for(let k=0;k<nb;k++){const a=R(10+k)*6.283,l=(big?3:2)+(R(20+k)*2|0),by=top-2-(R(30+k)*(big?4:2)|0);let bx=Math.round(cx),bz=Math.round(cz);
+      for(let i=1;i<=l;i++){bx=Math.round(cx+Math.cos(a)*i);bz=Math.round(cz+Math.sin(a)*i);gput(bx,by+(i>>1),bz,B.CRIMSON_LOG);}leafBlob(bx,by+(l>>1)+1,bz,big?3:2.2,B.CRIMSON_LEAVES,R,40+k);}
+    // a few strands of leaves hanging from the crown
+    for(let k=0;k<(big?8:3);k++){const a=R(60+k)*6.283,d=(big?3.5:2.2)+R(70+k);const hx=Math.round(cx+Math.cos(a)*d),hz=Math.round(cz+Math.sin(a)*d);let hy=top+2;while(hy>top-4&&!gget(hx,hy,hz))hy--;if(gget(hx,hy,hz)===B.CRIMSON_LEAVES)for(let i=1;i<=1+(R(80+k)*3|0);i++)gsoft(hx,hy-i,hz,B.CRIMSON_LEAVES);}
+    break;}
+  case 'crimruin':{// an old room buried under the forest floor; a broken pillar and a hole with vines show where it is
+    const y0=y-9,W=4;g3fill(x-W,y0,z-W,x+W,y0+5,z+W,0);
+    for(let yy=y0;yy<=y0+5;yy++)for(let zz=z-W;zz<=z+W;zz++)for(let xx=x-W;xx<=x+W;xx++){const wall=Math.abs(xx-x)===W||Math.abs(zz-z)===W||yy===y0||yy===y0+5;if(!wall)continue;const q=R(xx*3+yy*7+zz*11);gput(xx,yy,zz,q<.45?B.MSBRICK:q<.75?B.CRACKED:q<.95?B.SBRICK:B.MOSSY);}
+    for(const [a,b] of [[-2,-2],[2,-2],[-2,2],[2,2]])for(let yy=y0+1;yy<y0+5;yy++)gput(x+a,yy,z+b,B.MSBRICK);
+    gput(x,y0+1,z+W-1,B.CHEST);lootAdd(x,y0+1,z+W-1,'ruin3');gput(x-1,y0+1,z+W-1,B.TORCH);gput(x+1,y0+1,z+W-1,B.WEB);gput(x-W+1,y0+4,z-W+1,B.WEB);
+    const hx=x+W-1,hz=z-W+1;for(let yy=y0+5;yy<=y+2;yy++)gput(hx,yy,hz,0);for(let yy=y0+1;yy<=y-1;yy++)gput(hx,yy,hz,B.VINE);
+    for(let i=0;i<2+(R(5)*3|0);i++)gput(x-W+1,y+i-1,z+W-1,B.MSBRICK);gput(x+2,y,z+W+1,B.CRACKED);break;}
+  case 'gcrystal':{// a giant crystal leaning out of the ground, with smaller ones around it
+    const one=(bx,by,bz,len,rad,ax,az)=>{for(let i=0;i<len;i++){const t=i/len,rr=rad*(1-t*.75);const px=bx+ax*i,py=by+i,pz=bz+az*i;const ri=Math.ceil(rr);
+      for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){if(Math.abs(dx)+Math.abs(dz)>rr+.3)continue;gput(Math.round(px+dx),py,Math.round(pz+dz),(dx===0&&dz===0&&i<len-2)?B.CRYSTAL_ORE:B.CRYSTAL);}}
+      gput(Math.round(bx+ax*len),by+len,Math.round(bz+az*len),B.CRYSTAL);};
+    const a=R(1)*6.283,lean=.15+R(2)*.35;one(x,y-2,z,10+(R(3)*9|0),1.6+R(4)*1.4,Math.cos(a)*lean,Math.sin(a)*lean);
+    for(let k=0;k<3+(R(5)*3|0);k++){const b=R(10+k)*6.283,d=2.5+R(20+k)*3;const l2=.3+R(30+k)*.5;one(Math.round(x+Math.cos(b)*d),y-1,Math.round(z+Math.sin(b)*d),3+(R(40+k)*4|0),.8+R(50+k)*.6,Math.cos(b)*l2,Math.sin(b)*l2);}break;}
+  case 'geode':{// a crystal cave under the fields
+    const cy=y-16-(R(1)*6|0);const rx=6+R(2)*2,ry=4.5+R(3),rz=6+R(4)*2;
+    g3ball(x,cy,z,rx+1.2,ry+1.2,rz+1.2,(xx,yy,zz,d)=>{if(yy<2)return;const inner=Math.hypot((xx-x)/rx,(yy-cy)/ry,(zz-z)/rz);if(inner<=1)gput(xx,yy,zz,0);else gput(xx,yy,zz,R(xx*5+yy*3+zz*7)<.18?B.CRYSTAL_ORE:B.CRYSTAL);});
+    g3ball(x,cy,z,rx,ry,rz,(xx,yy,zz)=>{if(yy<2)return;const below=gget(xx,yy-1,zz),q=R(xx*13+yy+zz*17);if(below&&below!==B.CRYSTAL_CLUSTER&&q<.22)gput(xx,yy,zz,B.CRYSTAL_CLUSTER);});
+    gput(x,cy-Math.floor(ry)+1,z,B.GLOW_LAMP);break;}
+  case 'frozen':buildFeature2({t:'frozen',x,y,z,r:f.r});if(R(1)<.3)for(let i=0;i<4;i++)gsoft(x+(R(2+i)*3|0)-1,y+3+(R(6+i)*3|0),z+(R(10+i)*3|0)-1,B.SNOW);break;
+  case 'icelake':{const rad=4+R(1)*4;const ri=Math.ceil(rad);for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){const d=Math.hypot(dx*(1+.25*Math.sin(R(2)*6)),dz)/rad;if(d>1)continue;
+      for(let yy=y;yy<=y+4;yy++){const b=gget(x+dx,yy,z+dz);if(b&&!BD[b].leaves&&b!==B.FROZEN_LOG)gput(x+dx,yy,z+dz,0);}
+      gput(x+dx,y-1,z+dz,d>.85?B.PACKED_ICE:B.ICE);const dep=Math.max(1,Math.round(3*(1-d*d)));for(let k=1;k<=dep;k++)gput(x+dx,y-1-k,z+dz,B.WATER);gput(x+dx,y-2-dep,z+dz,d<.5&&R(dx+dz*7)<.3?B.PACKED_ICE:B.GRAVEL);}break;}
+  case 'frozenvil':{const n=3+(R(1)*2|0);for(let k=0;k<n;k++){const a=k/n*6.283+R(2),d=k?7+R(3+k)*3:0;frozenHut(Math.round(x+Math.cos(a)*d),y,Math.round(z+Math.sin(a)*d),R,k);}
+    // a well, iced over
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){gput(x+dx+2,y-1,z+dz+2,dx||dz?B.COBBLE:B.ICE);if(dx||dz)gput(x+dx+2,y,z+dz+2,B.COBBLE);}break;}
+  case 'burnt':buildFeature2({t:'burnt',x,y,z,r:f.r});break;
+  case 'ashspire':{const h=4+(R(1)*7|0);for(let i=-1;i<h;i++){gput(x,y+i,z,i===h-1&&R(2)<.5?B.MAGMA:B.BASALT);if(i<h/2){if(R(3+i)<.5)gput(x+1,y+i,z,B.BASALT);if(R(13+i)<.5)gput(x,y+i,z+1,B.BASALT);}}break;}
+  case 'jtree':{const h=9+(R(1)*7|0);for(let i=-1;i<h;i++)gput(x,y+i,z,B.JLOG);leafBlob(x,y+h,z,3+R(2),B.JLEAVES,R,1);
+    for(let k=0;k<2;k++){const yy=y+4+(R(3+k)*(h-6)|0),a=R(5+k)*6.283;const bx=Math.round(x+Math.cos(a)*2),bz=Math.round(z+Math.sin(a)*2);gput(Math.round(x+Math.cos(a)),yy,Math.round(z+Math.sin(a)),B.JLOG);leafBlob(bx,yy+1,bz,1.8,B.JLEAVES,R,10+k);}
+    for(let k=0;k<6;k++){const a=R(20+k)*6.283,d=2+R(30+k)*2;const vx=Math.round(x+Math.cos(a)*d),vz=Math.round(z+Math.sin(a)*d);vines(vx,y+h-2,vz,2+(R(40+k)*6|0));}
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(R(50+dx*3+dz)<.35)vines(x+dx,y+h-3,z+dz,4+(R(60+dx+dz*5)*(h-5)|0));break;}
+  case 'jgiant':{const h=18+(R(1)*9|0);for(let i=-2;i<h;i++)for(let a=0;a<2;a++)for(let b=0;b<2;b++)gput(x+a,y+i,z+b,B.JLOG);
+    // roots
+    for(const [a,b,c,d] of [[-1,0,-1,0],[2,0,1,0],[0,-1,0,-1],[0,2,0,1]])for(let i=-1;i<2+(R(a*3+b)*2|0);i++)gput(x+a+(c<0?0:0),y+i,z+b,B.JLOG);
+    leafBlob(x,y+h,z,5.5+R(2),B.JLEAVES,R,1);leafBlob(x+1,y+h+2,z+1,3.5,B.JLEAVES,R,2);
+    for(let k=0;k<4;k++){const a=k*1.57+R(3+k),yy=y+h-5-(R(7+k)*6|0),l=4+(R(11+k)*2|0);let bx=x,bz=z;for(let i=1;i<=l;i++){bx=Math.round(x+.5+Math.cos(a)*i);bz=Math.round(z+.5+Math.sin(a)*i);gput(bx,yy+(i>>1),bz,B.JLOG);}leafBlob(bx,yy+(l>>1)+1,bz,3,B.JLEAVES,R,20+k);}
+    for(let k=0;k<16;k++){const a=R(30+k)*6.283,d=2+R(50+k)*5;vines(Math.round(x+.5+Math.cos(a)*d),y+h-2-(R(70+k)*3|0),Math.round(z+.5+Math.sin(a)*d),3+(R(90+k)*10|0));}
+    for(const [dx,dz] of [[-1,0],[2,0],[0,-1],[0,2],[-1,1],[2,1],[1,-1],[1,2]])if(R(110+dx*5+dz)<.4)vines(x+dx,y+h-4,z+dz,6+(R(120+dx+dz*7)*(h-8)|0));break;}
+  case 'jtemple':jungleTemple(x,y,z,R);break;
+  case 'jvillage':jungleVillage(x,y,z,R);break;
+  case 'jbridge':{// a ruined stone bridge: two pillars and a broken span between them
+    const ax=R(1)<.5,L=12+(R(2)*8|0),hy=y+5+(R(3)*3|0);const P=(i)=>[x+(ax?i:0),z+(ax?0:i)];
+    for(const i of [0,L]){const [px,pz]=P(i);for(let yy=y-2;yy<=hy;yy++)for(let a=-1;a<=1;a++)gput(px+(ax?0:a),yy,pz+(ax?a:0),R(yy*3+i+a)<.4?B.MOSSY:B.COBBLE);}
+    for(let i=0;i<=L;i++){if(i>L*.35&&i<L*.55&&R(200+i)<.8)continue;const [px,pz]=P(i);const sag=Math.round(Math.sin(i/L*Math.PI)*1.5);for(let a=-1;a<=1;a++){if(R(300+i*3+a)<.2)continue;gput(px+(ax?0:a),hy+sag,pz+(ax?a:0),R(i+a*7)<.5?B.MSBRICK:B.MOSSY);}
+      if(R(400+i)<.5)vines(px+(ax?0:2),hy+sag,pz+(ax?2:0),2+(R(500+i)*4|0));}break;}
+  case 'dshroom':{const h=6+(R(1)*7|0);const a=R(2)*6.283,bend=R(3)<.5?1:0;let sx=x,sz=z;
+    for(let i=-1;i<h;i++){if(bend&&i===(h>>1)){sx=Math.round(x+Math.cos(a));sz=Math.round(z+Math.sin(a));}gput(sx,y+i,sz,B.MUSH_STEM);}
+    const rad=3.5+R(4)*2.5;const top=y+h;g3ball(sx,top,sz,rad,rad*.65,rad,(xx,yy,zz,d,dx,dy)=>{if(dy<-1)return;const inner=Math.hypot(dx/(rad-1.2),(dy+.6)/(rad*.65-1),(zz-sz)/(rad-1.2));if(inner<1&&dy<rad*.4)return;gput(xx,yy,zz,B.DREAM_CAP);});
+    for(let k=0;k<5;k++){const b=R(10+k)*6.283,d=rad-1.2;const gx=Math.round(sx+Math.cos(b)*d),gz=Math.round(sz+Math.sin(b)*d);let gy=top-1;while(gy>top-4&&gget(gx,gy,gz))gy--;if(!gget(gx,gy,gz))gput(gx,gy,gz,B.GLOW_SHROOM);}break;}
+  case 'shroomhouse':{// a hollow mushroom with a door, a lamp, a bed of moss and a chest
+    const H=6,r=3;for(let yy=y-1;yy<y+H;yy++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const d=Math.hypot(dx,dz);if(d>r+.4)continue;const wall=d>r-.8;
+      if(yy===y-1)gput(x+dx,yy,z+dz,B.DREAM_MOSS);else gput(x+dx,yy,z+dz,wall?B.MUSH_STEM:0);}
+    gput(x,y,z+r,0);gput(x,y+1,z+r,0);gput(x+r,y+2,z,B.GLASS);gput(x-r,y+2,z,B.GLASS);
+    g3ball(x,y+H,z,r+3,3.2,r+3,(xx,yy,zz,d,dx,dy)=>{if(dy<0)return;gput(xx,yy,zz,d>.72||dy===0?B.DREAM_CAP:0);});
+    gput(x,y+H-1,z,B.GLOW_LAMP);gput(x-2,y,z-1,B.CRAFTING);gput(x+2,y,z-1,B.CHEST);lootAdd(x+2,y,z-1,'shroom');gput(x-1,y,z-2,B.DREAMSHROOM);gput(x+1,y,z-2,B.DREAMSHROOM);break;}
+  case 'fossil':{// a giant skeleton half buried in the ground: spine, ribs and a skull
+    const ax=R(1)<.5,L=9+(R(2)*7|0),by=y-2-(R(3)*2|0);const P=(i,o,yy)=>ax?[x+i,yy,z+o]:[x+o,yy,z+i];
+    for(let i=0;i<L;i++){const [a,b,c]=P(i,0,by+3);gput(a,b,c,B.BONE);}
+    for(let i=1;i<L-2;i+=2){const rr=3.4-Math.abs(i-L/2)/L*2;for(let s=-1;s<=1;s+=2)for(let t=0;t<=8;t++){const ang=t/8*Math.PI*.95;const o=Math.round(Math.sin(ang)*rr)*s,yy=by+3-Math.round((1-Math.cos(ang))*rr*.9);const [a,b,c]=P(i,o,yy);gput(a,b,c,B.BONE);}}
+    {const [a,b,c]=P(-2,0,by+3);g3ball(a,b,c,1.6,1.4,1.6,(xx,yy,zz,d,dx,dy)=>{if(d>.6||dy>0)gput(xx,yy,zz,B.BONE);});gput(a+(ax?-1:-1),b,c+(ax?-1:-1),0);gput(a+(ax?-1:1),b,c+(ax?1:-1),0);}
+    for(let i=0;i<2;i++){const [a,b,c]=P(L+i,0,by+3-i);gput(a,b,c,B.BONE);}break;}
+  case 'bonecave':{// a fossil cave: a cavern with bone in its walls, a skeleton, and a chest of relics; a rough shaft leads down
+    const cy=y-14;g3ball(x,cy,z,7,4.5,7,(xx,yy,zz,d)=>{if(yy<3)return;gput(xx,yy,zz,0);});
+    g3ball(x,cy,z,8.2,5.6,8.2,(xx,yy,zz,d)=>{if(d<.86||yy<3)return;const b=gget(xx,yy,zz);if(b===B.STONE&&R(xx*7+yy*5+zz*3)<.4)gput(xx,yy,zz,B.BONE);});
+    const fy=cy-4;for(let i=-4;i<=4;i++){gput(x+i,fy+1,z,B.BONE);if(i%2===0&&Math.abs(i)<4)for(let t=1;t<=3;t++){gput(x+i,fy+1+t,z-3+t,B.BONE);gput(x+i,fy+1+t,z+3-t,B.BONE);}}
+    gput(x+5,fy+1,z+2,B.CHEST);lootAdd(x+5,fy+1,z+2,'relic');gput(x-5,fy+1,z-2,B.TORCH);
+    for(let yy=cy+3;yy<=y+2;yy++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){if(R(yy*5+a+b*3)<.15&&yy<y-1)continue;gput(x+5+a,yy,z-5+b,0);}
+    for(let yy=cy;yy<=y-1;yy++)gput(x+5,yy,z-5,B.VINE);break;}
+  case 'coral':{const col=R(1)<.5?B.CORAL_CYAN:B.CORAL_PINK;const n=2+(R(2)*3|0);
+    for(let k=0;k<n;k++){let px=x,py=y,pz=z;const l=2+(R(3+k)*5|0);for(let i=0;i<l;i++){if(gget(px,py,pz)!==B.WATER&&gget(px,py,pz)!==0)break;gput(px,py,pz,col);const q=R(10+k*9+i);py++;if(q<.25)px++;else if(q<.5)px--;else if(q<.62)pz++;else if(q<.75)pz--;}}
+    if(R(4)<.25)g3ball(x+1,y,z+1,1.4,1,1.4,(xx,yy,zz)=>{if(gget(xx,yy,zz)===B.WATER)gput(xx,yy,zz,col===B.CORAL_CYAN?B.CORAL_PINK:B.CORAL_CYAN);});
+    if(R(5)<.06)gput(x,y,z,B.SEA_LANTERN);break;}
+  case 'reefruin':reefRuin(x,y,z,R);break;}}
+
+function frozenHut(x,y,z,R,k){const W=3,H=4;const s=k*97;
+  for(let dz=-W;dz<=W;dz++)for(let dx=-W;dx<=W;dx++){gput(x+dx,y-1,z+dz,B.SPRUCE_PLANKS);for(let yy=y;yy<y+H+2;yy++)gput(x+dx,yy,z+dz,0);}
+  for(let yy=y;yy<y+H;yy++)for(let dz=-W;dz<=W;dz++)for(let dx=-W;dx<=W;dx++){const edge=Math.abs(dx)===W||Math.abs(dz)===W;if(!edge)continue;const corner=Math.abs(dx)===W&&Math.abs(dz)===W;
+    if(!corner&&R(s+dx*7+dz*13+yy*31)<.25+yy*.06)continue;if(dz===W&&dx===0&&yy<y+2)continue;gput(x+dx,yy,z+dz,corner?B.SPRUCE_LOG:R(s+dx+dz+yy)<.3?B.PACKED_ICE:B.SNOW_BRICKS);}
+  for(let dz=-W;dz<=W;dz++)for(let dx=-W;dx<=W;dx++)if(R(s+500+dx*5+dz)<.55)gput(x+dx,y+H,z+dz,B.SPRUCE_PLANKS);
+  for(let dz=-W+1;dz<W;dz++)for(let dx=-W+1;dx<W;dx++)if(R(s+600+dx*3+dz*7)<.35)gput(x+dx,y,z+dz,B.SNOW);
+  if(k===0||R(s+700)<.5){gput(x-W+1,y,z-W+1,B.CHEST);lootAdd(x-W+1,y,z-W+1,'frozen');}}
+function jungleTemple(x,y,z,R){// an overgrown temple of mossy stone, sinking into the jungle
+  const L=[6,5,4,3];let yy=y-1;
+  for(let l=0;l<L.length;l++){const w=L[l];for(let h=0;h<3;h++,yy++)for(let dz=-w;dz<=w;dz++)for(let dx=-w;dx<=w;dx++){const edge=Math.abs(dx)===w||Math.abs(dz)===w;const q=R(dx*5+dz*7+yy*11);
+      if(edge||h===0)gput(x+dx,yy,z+dz,q<.45?B.MOSSY:q<.85?B.COBBLE:B.MSBRICK);else gput(x+dx,yy,z+dz,0);}}
+  for(let h=0;h<2;h++)for(let a=-1;a<=1;a++)gput(x+a,y+h,z+6,0);
+  for(let i=0;i<4;i++)gput(x,y+i*3-1,z+6-i,B.MOSSY);
+  // the inner room
+  for(let h=0;h<5;h++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++)gput(x+dx,y+h,z+dz,Math.abs(dx)===3||Math.abs(dz)===3?B.MSBRICK:0);
+  for(let a=-1;a<=1;a++)for(let h=0;h<2;h++)gput(x+a,y+h,z+3,0);for(let i=4;i<=6;i++)for(let h=0;h<2;h++)gput(x,y+h,z+i,0);
+  gput(x,y,z-2,B.CHEST);lootAdd(x,y,z-2,'jtemple');gput(x-2,y,z-2,B.CHISELED);gput(x+2,y,z-2,B.CHISELED);gput(x-2,y+1,z-2,B.TORCH);gput(x+2,y+1,z-2,B.TORCH);
+  gput(x-1,y,z,B.WEB);gput(x+1,y+3,z+1,B.WEB);
+  for(let k=0;k<24;k++){const a=R(100+k)*6.283,d=R(130+k)*7;const vx=Math.round(x+Math.cos(a)*d),vz=Math.round(z+Math.sin(a)*d);let vy=y+12;while(vy>y&&!gget(vx,vy,vz))vy--;if(vy>y){gsoft(vx,vy+1,vz,B.JLEAVES);if(R(160+k)<.6)vines(vx+(R(190+k)<.5?1:-1),vy,vz,2+(R(220+k)*4|0));}}}
+function jungleVillage(x,y,z,R){// huts on stilts, joined by rope bridges, hidden in the trees
+  const pts=[];const n=3+(R(1)*2|0);for(let k=0;k<n;k++){const a=k/n*6.283+R(2),d=k?6+R(3+k)*3:0;pts.push([Math.round(x+Math.cos(a)*d),Math.round(z+Math.sin(a)*d)]);}
+  const py=y+5;
+  for(const [hx,hz] of pts){for(const [a,b] of [[-2,-2],[2,-2],[-2,2],[2,2]])for(let yy=y-2;yy<=py+3;yy++)gput(hx+a,yy,hz+b,B.JLOG);
+    for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){gput(hx+dx,py,hz+dz,B.JUNGLE_PLANKS);for(let yy=py+1;yy<=py+3;yy++){const edge=Math.abs(dx)===2||Math.abs(dz)===2;if(edge&&!(Math.abs(dx)===2&&Math.abs(dz)===2))gput(hx+dx,yy,hz+dz,(dz===2&&dx===0&&yy<py+3)||(yy===py+2&&(dx===0||dz===0))?0:B.JUNGLE_PLANKS);else if(!edge)gput(hx+dx,yy,hz+dz,0);}}
+    for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++)if(Math.abs(dx)+Math.abs(dz)<6)gput(hx+dx,py+4,hz+dz,B.JLEAVES);gput(hx,py+5,hz,B.JLEAVES);
+    for(let yy=y;yy<py;yy++)gput(hx,yy,hz+3,B.VINE);gput(hx,py+1,hz-1,B.TORCH);}
+  gput(pts[0][0]-1,py+1,pts[0][1]-1,B.CHEST);lootAdd(pts[0][0]-1,py+1,pts[0][1]-1,'jtemple');
+  for(let k=1;k<pts.length;k++){const [ax,az]=pts[0],[bx,bz]=pts[k];const L=Math.ceil(Math.hypot(bx-ax,bz-az));for(let i=0;i<=L;i++){const px=Math.round(ax+(bx-ax)*i/L),pz=Math.round(az+(bz-az)*i/L);if(R(600+k*50+i)<.18)continue;const b=gget(px,py,pz);if(!b||b===B.JLEAVES||b===B.VINE)gput(px,py,pz,B.JUNGLE_PLANKS);}}}
+function reefRuin(x,y,z,R){// giant sunken ruins of prismarine on the deep sea floor
+  const W=8,fy=y-1;
+  for(let dz=-W;dz<=W;dz++)for(let dx=-W;dx<=W;dx++){if(R(dx*3+dz*5)<.12)continue;gput(x+dx,fy,z+dz,(Math.abs(dx)+Math.abs(dz))%4===0?B.DARK_PRISM:B.PRISM_BRICKS);}
+  for(const [a,b] of [[-W,-W],[W,-W],[-W,W],[W,W],[-W,0],[W,0],[0,-W],[0,W]]){const h=3+(R(a*7+b*3+1)*9|0);for(let i=1;i<=h;i++)gput(x+a,fy+i,z+b,R(a+b+i)<.3?B.DARK_PRISM:B.PRISMARINE);if(h>7)gput(x+a,fy+h+1,z+b,B.SEA_LANTERN);}
+  // the hall in the middle: broken walls, a roof half fallen in
+  const r=4,H=6;for(let h=1;h<=H;h++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const edge=Math.abs(dx)===r||Math.abs(dz)===r;if(!edge)continue;if(R(dx*11+dz*13+h*17)<.12+h*.07)continue;if(dz===r&&Math.abs(dx)<=1&&h<=3)continue;gput(x+dx,fy+h,z+dz,h===H?B.DARK_PRISM:B.PRISM_BRICKS);}
+  for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(R(900+dx*7+dz*3)<.45)gput(x+dx,fy+H+1,z+dz,B.PRISMARINE);
+  gput(x,fy+1,z-r+1,B.CHEST);lootAdd(x,fy+1,z-r+1,'reef');gput(x,fy+H,z,B.SEA_LANTERN);
+  for(let k=0;k<10;k++){const a=R(300+k)*6.283,d=W+1+R(320+k)*4;build3({t:'coral',x:Math.round(x+Math.cos(a)*d),y,z:Math.round(z+Math.sin(a)*d),r:R(340+k)});}}
+Object.assign(LOOT_TABLES,{
+  ruin3:[['iron_ingot',1,4,.6],['gold_ingot',1,3,.4],['bread',1,3,.5],['bone',2,6,.5],['emerald',1,3,.35],['ancient_relic',1,1,.35],['iron_sword',1,1,.2],['golden_apple',1,1,.1],['b'+B.CRIMSON_LOG,4,10,.5]],
+  frozen:[['frost_shard',2,6,.6],['b'+B.PACKED_ICE,2,6,.5],['bread',1,3,.5],['iron_ingot',1,3,.4],['frost_fang',1,2,.3],['emerald',1,2,.25],['iron_pickaxe',1,1,.15],['sapphire',1,2,.2]],
+  jtemple:[['emerald',1,4,.6],['gold_ingot',2,5,.55],['diamond',1,2,.2],['bone',2,6,.5],['ancient_relic',1,1,.4],['golden_apple',1,1,.15],['iron_ingot',1,4,.4],['saddle',1,1,.15]],
+  shroom:[['dreamshroom_spores',3,8,.8],['potion_night_vision',1,1,.35],['glow_spores',1,4,.5],['bread',1,2,.4],['amethyst_shard',1,4,.3],['emerald',1,2,.2]],
+  relic:[['ancient_relic',1,2,.9],['bone',4,12,.8],['gold_ingot',1,4,.5],['diamond',1,2,.25],['emerald',1,3,.4],['golden_apple',1,1,.15],['iron_ingot',2,5,.4]],
+  reef:[['prismarine_shard',2,8,.7],['prismarine_crystals',1,5,.5],['heart_of_the_sea',1,1,.15],['nautilus_shell',1,3,.4],['gold_ingot',1,4,.5],['diamond',1,2,.25],['ancient_relic',1,1,.3],['emerald',1,3,.35]]});
+
+// ---------- the air: red mist in the Crimsonwood at sunset, ash storms over the Ashlands, Night Vision ----------
+const A3={crim:0,storm:0,stormW:0,said:false,ab:0};
+// ash storms come and go on a schedule worked out from the world's day and time, so everyone sees the same storm
+function ashStormOn(){const d=(typeof GZ!=='undefined'&&GZ.day)||0;const slot=Math.floor(worldTime*6);return hash2(d,slot,WSEED+3500)<.28;}
+function bio3Env(dt){if(!INF||MATCH.state==='menu')return;
+  const p=player;const here=bioName;const k=Math.min(1,dt*.6);
+  A3.crim+=((here==='Crimsonwood Forest'?1:0)-A3.crim)*k;
+  const inAsh=here==='Ashlands'&&DIM==='overworld',storm=inAsh&&GENV>=3&&ashStormOn();A3.stormW+=((storm?1:0)-A3.stormW)*Math.min(1,dt*.35);
+  if(storm&&!A3.said){A3.said=true;try{chatMsg('An ash storm is rolling over the Ashlands...','#c0a090',false);}catch(e){}}if(!storm&&A3.stormW<.05)A3.said=false;
+  if(A3.crim>.01&&ENV.glow>0){const w=A3.crim*ENV.glow*.85;ENV.fog=mixv(ENV.fog,[.72,.1,.07],w);ENV.hor=mixv(ENV.hor,[.8,.14,.08],w*.8);ENV.fogF=Math.max(28,ENV.fogF*(1-.45*w));ENV.fogN=Math.min(ENV.fogN,ENV.fogF*.2);}
+  if(A3.stormW>.01){const w=A3.stormW;ENV.fog=mixv(ENV.fog,[.2,.17,.16],w*.85);ENV.hor=mixv(ENV.hor,[.24,.2,.18],w*.8);ENV.zen=mixv(ENV.zen,[.16,.13,.12],w*.7);ENV.fogF=Math.max(26,ENV.fogF*(1-.65*w));ENV.fogN=Math.min(ENV.fogN,4);ENV.sunStr*=1-.7*w;if(w>.4)bioPart='ashstorm';}
+  if(p&&p.effects&&p.effects.nightvis){ENV.amb=Math.max(ENV.amb,.62);ENV.skyL=ENV.skyL.map(v=>Math.max(v,.55));}}
+// the Night Vision effect needs no more than that; the other effects keep working as they did
+
+// ================= Eight new creatures =================
+//   Moss Golem         - a peaceful forest protector: an old stone golem overgrown with moss. It fights monsters near it, and
+//                        only fights you if you hit it.
+//   Cave Merchant      - a rare trader deep underground. Right click him to trade emeralds for useful things (and sell him what you dig up).
+//   Void Stalker       - a purple shadow that hunts around ruins at night. It teleports behind you.
+//   Crystal Beetle     - a harmless glowing beetle of the Crystal Fields with crystals growing on its back.
+//   Ash Walker         - a charred walker of the Ashlands, still smouldering. Its hits set you on fire. It is out in the day too.
+//   Deep Sea Guardian  - guards the sunken ruins of the Abyssal Reef. It charges up a beam and fires it at swimmers.
+//   Dream Fox          - a lavender fox of the Dreamshroom Woods. Tame it with Sweet Berries and it follows you and fights for you.
+//   Ancient Knight     - a knight in old armour who never left the ruins. Tough (its armour takes a lot of each hit) and strong.
+// The models are the game's own (iron golem, villager, guardian, ocelot, enderman, zombie) with their pack textures recoloured;
+// the beetle has its own model and skin.
+Object.assign(MOB_T,{
+  moss_golem:{name:'Moss Golem',hp:80,hw:.7,eh:2.7,model:'mgolem',kind:'neutral',spd:.3,chase:.55,dmg:9,drops:[['b'+B.VINE,1,3],['b'+B.MOSSY,1,3]],rare:[['b'+B.POPPY,.5]],xp:8,col:'#6a7a5a',noKB:true},
+  cave_merchant:{name:'Cave Merchant',hp:20,hw:.3,eh:1.95,model:'villager3',kind:'passive',spd:.3,flee:.9,drops:[['emerald',0,2]],xp:0,col:'#5a4030',glow:.25},
+  void_stalker:{name:'Void Stalker',hp:40,hw:.3,eh:2.9,model:'enderman',kind:'hostile',spd:.75,chase:1.3,dmg:7,hitFx:[['weakness',6,0]],drops:[['ender_pearl',0,1]],rare:[['ancient_relic',.04]],xp:8,col:'#2a1040',glow:.15},
+  crystal_beetle:{name:'Crystal Beetle',hp:8,hw:.35,eh:.55,model:'beetle',kind:'passive',spd:.35,flee:1.1,drops:[['crystal_shard',1,2]],xp:2,col:'#3a7ad8',glow:.8},
+  ash_walker:{name:'Ash Walker',hp:24,hw:.3,eh:1.95,model:'zombie',kind:'hostile',spd:.75,dmg:4,fireproof:true,hitFx:[['ignite',4,0]],drops:[['coal',0,2]],rare:[['blaze_powder',.05]],xp:6,snd:'zombie',col:'#3a2a24',glow:.35},
+  deep_sea_guardian:{name:'Deep Sea Guardian',hp:40,hw:.6,eh:.9,model:'guardian3',kind:'hostile',spd:.4,dmg:6,drops:[['prismarine_shard',0,2],['raw_fish',0,1]],rare:[['prismarine_crystals',.4],['heart_of_the_sea',.03]],xp:10,col:'#5a8a80',sea:'guardian',fireproof:true},
+  dream_fox:{name:'Dream Fox',hp:12,hw:.3,eh:.7,model:'ocelot3',kind:'passive',spd:.45,flee:1.4,chase:1.1,dmg:3,drops:[],rare:[['dreamshroom_spores',.5]],xp:3,col:'#b090e0',glow:.3,scale:1.1},
+  ancient_knight:{name:'Ancient Knight',hp:40,hw:.3,eh:1.95,model:'zombie',kind:'hostile',spd:.7,chase:1.05,dmg:7,drops:[['iron_ingot',0,2],['bone',0,2]],rare:[['ancient_relic',.2],['iron_sword',.08]],xp:10,snd:'skeleton',col:'#8a8e98'}});
+const MOBS3=['moss_golem','cave_merchant','void_stalker','crystal_beetle','ash_walker','deep_sea_guardian','dream_fox','ancient_knight'];
+for(const k of MOBS3){MOB_TYPES.push(k);MOB_TEXKEYS.push(k);}
+MOB_SND.moss_golem={say:[],hurt:['mob/irongolem/walk'],death:['mob/irongolem/walk']};MOB_SND.deep_sea_guardian={hurt:['entity/fish/hurt'],death:['ambient/underwater/additions/animal']};
+for(const [k,a,b] of [['moss_golem','#56664a','#3f9a3c'],['cave_merchant','#5a4030','#30c060'],['void_stalker','#1a0a2a','#a040f0'],['crystal_beetle','#2a5ab0','#90e8ff'],
+  ['ash_walker','#2a2020','#f07a20'],['deep_sea_guardian','#5a8a80','#f0a050'],['dream_fox','#b090e0','#f0e0ff'],['ancient_knight','#8a8e98','#d8a838']])
+  item('spawn_egg_'+k,{name:'Spawn '+MOB_T[k].name,type:'mat',stack:64,color:a,color2:b,spawn:k,tip:['Right click the ground to spawn a '+MOB_T[k].name]});
+Object.assign(PASSIVE_BY,{crystalf:['crystal_beetle','crystal_beetle','sheep','deer'],dream:['dream_fox']});PASSIVE_BY.crystal.push('crystal_beetle');
+Object.assign(HOSTILE_BY,{ashlands:['ash_walker','ash_walker','magma'],crimson:['void_stalker','ancient_knight'],bone:['ancient_knight','void_stalker'],jungle:['void_stalker'],dream:['void_stalker'],hollow:['ice_wolf','void_stalker']});
+HOSTILE_BY.ashen.push('ash_walker');
+
+// ---------- models (vanilla 1.8 geometry) ----------
+Object.assign(MOB_TEXSZ,{mgolem:[128,128],villager3:[64,64],guardian3:[64,64],ocelot3:[64,32],beetle:[64,32]});
+MOB_MODELS.mgolem={head:{p:[0,-7,-2],b:[[-4,-12,-5.5,8,10,8,0,0],[-1,-5,-7.5,2,4,2,24,0]]},body:{p:[0,-7,0],b:[[-9,-2,-6,18,12,11,0,40],[-4.5,10,-3,9,5,6,0,70,.5]]},
+  rarm:{p:[0,-7,0],b:[[-13,-2.5,-3,4,30,6,60,21]]},larm:{p:[0,-7,0],b:[[9,-2.5,-3,4,30,6,60,58]]},lleg:{p:[-4,11,0],b:[[-3.5,-3,-3,6,16,5,37,0]]},rleg:{p:[5,11,0],b:[[-3.5,-3,-3,6,16,5,60,0,0,true]]}};
+MOB_MODELS.villager3={head:{p:[0,0,0],b:[[-4,-10,-4,8,10,8,0,0],[-1,-3,-6,2,4,2,24,0]]},body:{p:[0,0,0],b:[[-4,0,-3,8,12,6,16,20],[-4,0,-3,8,18,6,0,38,.5]]},
+  arms:{p:[0,3,-1],r:[-.75,0,0],b:[[-8,-2,-2,4,8,4,44,22],[4,-2,-2,4,8,4,44,22,0,true],[-4,2,-2,8,4,4,40,38]]},rleg:{p:[-2,12,0],b:[[-2,0,-2,4,12,4,0,22]]},lleg:{p:[2,12,0],b:[[-2,0,-2,4,12,4,0,22,0,true]]}};
+MOB_MODELS.ocelot3={head:{p:[0,15,-9],b:[[-2.5,-2,-3,5,4,5,0,0],[-1.5,0,-4,3,2,2,0,24],[-2,-3,0,1,1,2,0,10],[1,-3,0,1,1,2,6,10]]},body:{p:[0,12,-10],r:[HP2,0,0],b:[[-2,3,-8,4,16,6,20,0]]},
+  tail1:{p:[0,15,8],r:[.9,0,0],b:[[-.5,0,0,1,8,1,0,15]]},tail2:{p:[0,20,14],r:[1.73,0,0],b:[[-.5,0,0,1,8,1,4,15]]},
+  bl:{p:[1.1,18,5],b:[[-1,0,1,2,6,2,8,13]]},br:{p:[-1.1,18,5],b:[[-1,0,1,2,6,2,8,13]]},fl:{p:[1.2,13.8,-5],b:[[-1,0,0,2,10,2,40,0]]},fr:{p:[-1.2,13.8,-5],b:[[-1,0,0,2,10,2,40,0]]}};
+{const G={body:{p:[0,0,0],b:[[-6,10,-8,12,12,16,0,0],[-8,10,-6,2,12,12,0,28],[6,10,-6,2,12,12,0,28,0,true],[-6,8,-6,12,2,12,16,40],[-6,22,-6,12,2,12,16,40]]},
+    eye:{p:[0,0,-8.25],b:[[-1,15,0,2,2,1,8,0]]},tail:{p:[0,16,7],b:[[-2,-2,0,4,4,8,40,0],[-1.5,-1.5,7,3,3,7,0,54],[-1,-1,13,2,2,6,41,32],[0,-4.5,16,1,9,9,25,19]]}};
+  const rx=[1.75,.25,0,0,.5,.5,.5,.5,1.25,.75,0,0],ry=[0,0,0,0,.25,1.75,1.25,.75,0,0,0,0],rz=[0,0,.25,1.75,0,0,0,0,0,0,.75,1.25],px=[0,0,8,-8,-8,8,8,-8,0,0,8,-8],py=[-8,-8,-8,-8,0,0,0,0,8,8,8,8],pz=[8,-8,0,0,-8,-8,8,8,8,-8,0,0];
+  for(let i=0;i<12;i++)G['s'+i]={p:[px[i],16+py[i],pz[i]],r:[Math.PI*rx[i],Math.PI*ry[i],Math.PI*rz[i]],b:[[-1,-4.5,-1,2,9,2,0,0]]};MOB_MODELS.guardian3=G;}
+{const L={};for(let i=0;i<6;i++){const s=i<3?1:-1,z=[-3,0,3][i%3];L['l'+i]={p:[4*s,20,z],r:[0,0,.45*s],b:[[s>0?0:-4,0,-.5,4,1,1,40,10]]};}
+  MOB_MODELS.beetle=Object.assign({body:{p:[0,0,0],b:[[-4,16,-5,8,5,10,0,0]]},head:{p:[0,19,-5],b:[[-2.5,-2,-3,5,4,3,36,0],[-2.5,1,-4,1,1,1,52,0],[1.5,1,-4,1,1,1,52,0],[-2,-5,-3,1,3,1,56,0],[1,-5,-3,1,3,1,56,0]]},
+    gems:{p:[0,0,0],b:[[-1,12,-2,2,4,2,0,20],[-3,14,1,2,2,2,8,20],[1.5,13,0,2,3,2,16,20],[-.5,14,2.5,1,2,1,24,20]]}},L);}
+// the animation of each model, set just before it is drawn
+const tri=(x,n)=>(Math.abs(x%n-n*.5)-n*.25)/(n*.25);
+{const d0=drawMob;drawMob=function(e){const T=MOB_T[e.mob];if(!T||!MOBS3.includes(e.mob))return d0(e);
+  const by=e.bodyYaw==null?e.yaw:e.bodyYaw,hY=-((e.headYaw==null?e.yaw:e.headYaw)-by),hX=-(e.pitch||0),ls=e.limbSwing||0,la=Math.min(1,e.limbAmt||0),C=Math.cos,sw=e.swing>0?Math.sin((1-e.swing)*Math.PI):0;
+  const MD=MOB_MODELS[T.model];const rp=e.rpos||e.pos;
+  if(T.model==='mgolem'){MD.head.r=[hX,hY,0];const t=tri(ls,13)*la;MD.rarm.r=[(-.2+1.5*t)*1-sw*1.6,0,0];MD.larm.r=[(-.2-1.5*t)-sw*1.6,0,0];MD.lleg.r=[-1.5*t,0,0];MD.rleg.r=[1.5*t,0,0];}
+  else if(T.model==='villager3'){MD.head.r=[hX,hY,0];MD.rleg.r=[C(ls*.6662)*1.4*la*.5,0,0];MD.lleg.r=[C(ls*.6662+Math.PI)*1.4*la*.5,0,0];}
+  else if(T.model==='ocelot3'){MD.head.r=[hX,hY,0];const a=ls*.6662;MD.bl.r=[C(a)*la,0,0];MD.br.r=[C(a+.3)*la,0,0];MD.fl.r=[C(a+Math.PI+.3)*la,0,0];MD.fr.r=[C(a+Math.PI)*la,0,0];
+    MD.tail2.r=[1.73+Math.PI/4*C(ls)*la,0,0];MD.tail1.r=[.9+(e.owner?-.3:0),0,0];}
+  else if(T.model==='beetle'){MD.head.r=[hX*.5,hY*.5,0];for(let i=0;i<6;i++){const s=i<3?1:-1;MD['l'+i].r=[0,C(ls*1.6+i*2.1)*.5*la,.45*s+Math.abs(Math.sin(ls*1.6+i))*.2*la*s];}}
+  else if(T.model==='guardian3'){const t=perfT+e.id.length;MD.tail.r=[0,Math.sin(t*2)*.35,0];const ext=e.color>0?0:Math.sin(t*1.3)*.5+.5;
+    const px=[0,0,8,-8,-8,8,8,-8,0,0,8,-8],py=[-8,-8,-8,-8,0,0,0,0,8,8,8,8],pz=[8,-8,0,0,-8,-8,8,8,8,-8,0,0];
+    for(let i=0;i<12;i++){const f=1+Math.cos(t*1.5+i)*.01-ext*.35;MD['s'+i].p=[px[i]*f,16+py[i]*f,pz[i]*f];}}
+  // embers rising off Ash Walkers; motes of purple round Void Stalkers
+  if(e.deathT==null&&Math.random()<.25){if(e.mob==='ash_walker')spawnParticles(rp[0]+(Math.random()-.5)*.6,rp[1]+.4+Math.random()*1.4,rp[2]+(Math.random()-.5)*.6,1,[1,.45+Math.random()*.3,.1],.4);
+    else if(e.mob==='void_stalker')spawnParticles(rp[0]+(Math.random()-.5)*.8,rp[1]+Math.random()*2.8,rp[2]+(Math.random()-.5)*.8,1,[.6,.2,.9],.5);}
+  if(T.sea){const s=T.sea;T.sea=null;try{d0(e);}finally{T.sea=s;}guardBeamFx(e);return;}
+  return d0(e);};}
+
+// ---------- textures, from the pack's own creatures ----------
+function mob3Raw(get,p){return get('textures/entity/'+p+'.png').then(i=>i?dvFull(i):null,()=>null);}
+{const p0=packLoadMobs;packLoadMobs=async function(get){const n=await p0(get);try{const M=PACK.mobs=PACK.mobs||{};
+    const golem=await mob3Raw(get,'iron_golem');if(golem){const c=dvPal(golem,'1a2416 34422c 506048 6c7c60 8e9c80',(r,g,b)=>!(g>r+14&&g>b+6)&&!(r>g+40));const g=c.getContext('2d'),w=c.width,px=w/128;
+      for(let i=0;i<900;i++){const x=hash2(i,1,3601)*w|0,y=hash2(i,2,3602)*w|0;const v=hash2(i,3,3603);g.fillStyle=v<.5?'#3a7a2a':v<.8?'#4e9a36':'#2a5a20';g.fillRect(x,y,px*(1+(v*2|0)),px);}M.moss_golem=c;}
+    const smith=await mob3Raw(get,'villager/smith');if(smith)M.cave_merchant=imgToCanvas(smith,64,64,0,0,smith.width,smith.height);
+    const ender=await mob3Raw(get,'enderman/enderman');if(ender)M.void_stalker=imgToCanvas(dvPal(ender,'08020e 1c0830 34104e 52207a 7a3ab0'),64,32,0,0,ender.width,ender.width/2);
+    const zombie=await mob3Raw(get,'zombie/zombie');
+    if(zombie){const fit=c=>imgToCanvas(c,64,64,0,0,c.width,c.width);M.ash_walker=fit(dvPal(zombie,'0a0808 141010 1e1814 2a201a 3a2a20 6a3012 e8701c'));
+      // the knight: a grey body under the pack's own iron armour, aged
+      const base=fit(dvPal(zombie,'101012 26262c 3a3a42 50505a 6a6a74'));const g=base.getContext('2d');g.imageSmoothingEnabled=false;
+      for(const L of ['iron_layer_2','iron_layer_1']){const a=await get('textures/models/armor/'+L+'.png');if(a)g.drawImage(a,0,0,a.width,a.height,0,0,64,32);}
+      M.ancient_knight=tintCanvas(base,'#c8c4b8');}
+    const guard=await mob3Raw(get,'guardian');if(guard)M.deep_sea_guardian=imgToCanvas(dvPal(guard,'0e2a30 1e4a50 3a7a74 6aa89a a8d8c4',(r,g,b)=>!(r>g+30)),64,64,0,0,guard.width,guard.width);
+    const oc=await mob3Raw(get,'cat/ocelot');if(oc)M.dream_fox=imgToCanvas(dvPal(oc,'2a1440 5a3a8a 8a6ac0 b898e8 e8d8ff'),64,32,0,0,oc.width,oc.width/2);
+    M.crystal_beetle=beetleTex();
+  }catch(e){console.warn('mobs3 tex',e);}mobTexDirty=true;return n;};}
+// the beetle's skin: a shiny blue shell, a dark head and pale crystals
+function beetleTex(){const c=mkCanvas(64,32);const sh=(n,x,y,w,h)=>{const k=sN(x,y,3610,.2)*(n==='top'?1.1:n==='bottom'?.55:.85);const hl=n==='top'&&(x===Math.floor(w/2)||x===Math.floor(w/2)-1)?.7:1;
+    const sp=hash2(x,y,3611)>.9?1.35:1;return sC([40,90,210],k*sp/hl*(n==='top'&&y<2?.9:1));};
+  seaPaint(c,0,0,8,5,10,sh);seaPaint(c,36,0,5,4,3,(n,x,y)=>sC([24,28,52],sN(x,y,3612,.2)));seaPaint(c,52,0,1,1,1,()=>[30,30,30]);seaPaint(c,56,0,1,3,1,()=>[20,24,40]);
+  seaPaint(c,36,0,5,4,3,(n,x,y,w,h)=>n==='front'&&y===1&&(x===1||x===w-2)?[120,230,255]:null);
+  const gem=(n,x,y)=>sC([150,225,255],sN(x,y,3613,.3)*(n==='top'?1.1:.9));for(const u of [0,8,16,24])seaPaint(c,u,20,2,4,2,gem);seaPaint(c,40,10,4,1,1,()=>[18,22,40]);return c;}
+// without a pack, simple coloured skins
+{const p0=procMobTex;procMobTex=function(k){if(k==='crystal_beetle')return beetleTex();const c=p0(k);if(MOB_TEXSZ[MOB_T[k]&&MOB_T[k].model]){const S=MOB_TEXSZ[MOB_T[k].model];if(c.width!==S[0]||c.height!==S[1]){const o=mkCanvas(S[0],S[1]);const g=o.getContext('2d');g.drawImage(c,0,0,S[0],S[1]);return o;}}return c;};}
+
+// ---------- behaviour ----------
+{const u0=updateMob;updateMob=function(e,dt){const k=e.mob;
+  if(k==='moss_golem'&&e.alive&&!e.owner){if(e.target&&e.target.kind==='mob'&&(!e.target.alive||!mobs.includes(e.target))){e.target=null;e.angry=0;}e.gT=(e.gT||0)-dt;if(e.gT<=0){e.gT=.5;if(!(e.target&&e.target.alive&&e.angry>0)){let best=null,bd=16;for(const m of mobs){if(!m.alive||m===e||MOB_T[m.mob].kind!=='hostile'||MOB_T[m.mob].sea)continue;const d=dist(m.pos,e.pos);if(d<bd){bd=d;best=m;}}if(best){e.target=best;e.angry=20;}}}}
+  const cd0=e.atkCD||0;const r=u0(e,dt);
+  if(!e.alive)return r;
+  // a Moss Golem's blow throws what it hits into the air
+  if(k==='moss_golem'&&e.atkCD===1&&cd0!==1&&e.target&&e.target.kind==='mob'&&e.target.mot){e.target.mot[1]=.6;}
+  if(k==='void_stalker')stalkerAI(e,dt);
+  if(k==='cave_merchant'){const q=nearestPlayer(e,4);if(q){e.mot[0]*=.5;e.mot[2]*=.5;const want=Math.atan2(-(q.pos[0]-e.pos[0]),-(q.pos[2]-e.pos[2]));e.bodyYaw+=angTo(e.bodyYaw,want)*Math.min(1,dt*4);e.headYaw=e.yaw=e.bodyYaw;}}
+  return r;};}
+function stalkerTP(e,x,y,z){const from=e.pos.slice();spawnParticles(from[0],from[1]+1.4,from[2],24,[.55,.15,.85],1.6);e.pos=[x,y,z];e.mot=[0,0,0];e.prev=null;spawnParticles(x,y+1.4,z,24,[.55,.15,.85],1.6);
+  mobSndRaw(e,['mob/endermen/portal','mob/enderman/portal']);}
+function stalkerAI(e,dt){const t=e.target;e.tpT=(e.tpT==null?3+Math.random()*3:e.tpT)-dt;if(!t||!t.alive||e.tpT>0)return;const d=dist(t.pos,e.pos);if(d<5||d>28){e.tpT=1;return;}e.tpT=4+Math.random()*4;
+  // appear behind them
+  const yaw=t.yaw||0;for(const a of [0,.7,-.7,1.4,-1.4]){const bx=t.pos[0]+Math.sin(yaw+a)*2.6,bz=t.pos[2]+Math.cos(yaw+a)*2.6;for(let dy=1;dy>=-4;dy--){const y=Math.floor(t.pos[1])+dy;if(floorOk(Math.floor(bx),y,Math.floor(bz))&&openAt(Math.floor(bx),y+2,Math.floor(bz))){stalkerTP(e,Math.floor(bx)+.5,y,Math.floor(bz)+.5);return;}}}}
+{const h0=mobHurt;mobHurt=function(e,src,cause){const r=h0(e,src,cause);if(e.mob==='void_stalker'&&e.alive&&Math.random()<.4){for(let k=0;k<8;k++){const x=Math.floor(e.pos[0]+(Math.random()-.5)*16),z=Math.floor(e.pos[2]+(Math.random()-.5)*16);
+    for(let y=Math.floor(e.pos[1])+3;y>e.pos[1]-5;y--)if(floorOk(x,y,z)&&openAt(x,y+2,z)){stalkerTP(e,x+.5,y,z+.5);return r;}}}return r;};}
+// armour: an Ancient Knight takes 40% less from every hit; the Moss Golem's stone body a quarter less
+{const h0=hurt;hurt=function(e,amt,src,cause,kb,raw,ii){if(e&&e.mob==='ancient_knight'&&cause!=='void')amt*=.6;else if(e&&e.mob==='moss_golem'&&cause!=='void')amt*=.75;return h0(e,amt,src,cause,kb,raw,ii);};}
+// the Deep Sea Guardian: keeps its distance from swimmers, charges its beam for two seconds and fires
+{const s0=seaUpdate;seaUpdate=function(e,dt){if(MOB_T[e.mob]&&MOB_T[e.mob].sea==='guardian'){seaInit(e);if(chunkReadyAt(e.pos[0],e.pos[2])&&e.alive&&seaWaterAt(e.pos[0],e.pos[1]+e.eh*.5,e.pos[2]))guardAI(e,dt,e.sea);}return s0(e,dt);};}
+function guardAI(e,dt,S){const t=seaPrey(e,20);S.beam=S.beam||0;
+  if(t){const d=dist(t.pos,e.pos);const dir=[(e.pos[0]-t.pos[0])/(d||1),(e.pos[1]-t.pos[1])/(d||1),(e.pos[2]-t.pos[2])/(d||1)];const want=[t.pos[0]+dir[0]*8,t.pos[1]+1+dir[1]*3,t.pos[2]+dir[2]*8];
+    seaSteer(e,dt,want,d>12?2.2:d<6?1.6:.4,2);const see=d<16&&canSee(e,t);
+    if(S.beam<0)S.beam=Math.min(0,S.beam+dt);else if(see){S.beam+=dt;if(S.beam>=2){S.beam=-2.5;damage(t,Math.max(1,6*diffMul()),e,'magic',null,true);mobSndRaw(e,['random/orb']);}}else S.beam=0;
+    e.color=S.beam>0?Math.ceil(S.beam*10):0;e.gtgt=t.id;}
+  else{e.color=0;S.beam=0;if(!S.goal||S.t>S.next||dist(S.goal,e.pos)<.8){S.t=0;S.next=3+Math.random()*4;S.goal=seaGoal(S.home||e.pos,8,.8)||S.goal;}if(S.goal)seaSteer(e,dt,S.goal,1,1.5);}
+  S.t+=dt;}
+// the beam, drawn on every computer: from the guardian's eye to the nearest swimmer, purple turning yellow as it charges
+function guardBeamFx(e){if(!(e.color>0)||e.deathT!=null)return;const rp=e.rpos||e.pos;let t=null,bd=17;for(const q of ents){if(q.kind!=='player'||!q.alive)continue;const d=dist(q.rpos||q.pos,rp);if(d<bd){bd=d;t=q;}}if(!t)return;
+  const a=[rp[0],rp[1]+.5,rp[2]],tp=t.rpos||t.pos,b=[tp[0],tp[1]+1,tp[2]];const k=Math.min(1,e.color/20);const col=[.6+.4*k,.3+.6*k,1-.8*k];
+  for(let i=0;i<3;i++){const f=Math.random();spawnParticles(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,1,col,.05);}}
+
+// ---------- the Dream Fox: Sweet Berries tame it ----------
+{const i0=mobInteract;mobInteract=function(p,s){if(!INF||!p.alive)return i0(p,s);const m=lookMob(p,3.5);
+  if(m&&m.mob==='dream_fox'&&s&&s.id==='sweet_berries'&&!m.owner){consume(p,p.sel);if(isHost()||dimLocal())mobAct(m,'tame3',p);else netSend(N.MOBUSE,{id:m.id,a:'tame3',by:p.id},'host');p.swing=1;return true;}
+  if(m&&m.mob==='cave_merchant'&&m.alive){p.swing=1;merchantOpen(m);return true;}
+  return i0(p,s);};}
+{const a0=mobAct;mobAct=function(e,a,by){if(a!=='tame3')return a0(e,a,by);if(e.mob!=='dream_fox'||e.owner||!by)return;
+  if(Math.random()<.34){e.owner=by.id;e.maxHp=20;e.health=20;e.angry=0;e.target=null;spawnParticles(e.pos[0],e.pos[1]+.8,e.pos[2],14,[.8,.6,1],1.5);if(by===player)chatMsg('Your Dream Fox will follow you and fight for you.','#d0a8ff',false);}
+  else spawnParticles(e.pos[0],e.pos[1]+.8,e.pos[2],8,[.6,.6,.6],1.2,'poof');};}
+
+// ---------- the Cave Merchant's trades ----------
+const MERCHANT_BUY=[['diamond',1,8],['golden_apple',1,6],['ender_pearl',1,4],['name_tag',1,5],['potion_night_vision',1,3],['iron_pickaxe',1,5],['b'+B.TORCH,16,2],['bread',6,1],
+  ['b'+B.GLOW_LAMP,4,2],['frost_shard',4,3],['crystal_shard',6,2],['saddle',1,6],['heart_of_the_sea',1,20],['dreamshroom_spores',4,2]];
+const MERCHANT_SELL=[['coal',12,1],['iron_ingot',4,1],['gold_ingot',3,1],['bone',10,1],['crystal_shard',6,2],['frost_shard',4,2],['rotten_flesh',20,1],['string',12,1]];
+function merchantTrades(e){const h=i=>hash2(i,(e.id||'').length*7+(e.id||'').charCodeAt(1)|0,3620+i);const pick=(L,n,s)=>L.filter(t=>ITEMS[t[0]]).map((t,i)=>[h(i+s),t]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+  const out=[];for(const [id,n,em] of pick(MERCHANT_BUY,4,0))out.push({give:['emerald',em],get:[id,n]});for(const [id,n,em] of pick(MERCHANT_SELL,3,50))out.push({give:[id,n],get:['emerald',em]});
+  out.push({give:['ancient_relic',1],get:['emerald',8]});return out;}
+const mtCount=(p,id)=>p.inv.reduce((a,s)=>a+(s&&s.id===id?s.count:0),0);
+function mtTake(p,id,n){for(let i=0;i<p.inv.length&&n>0;i++){const s=p.inv[i];if(!s||s.id!==id)continue;const k=Math.min(n,s.count);s.count-=k;n-=k;if(s.count<=0)p.inv[i]=null;}}
+function merchantOpen(e){const p=player;const T=merchantTrades(e);const nm=id=>(ITEMS[id]&&ITEMS[id].name)||id;
+  const row=(t,i)=>`<div class="row" style="justify-content:space-between;gap:10px;margin:4px 0"><span>${t.give[1]} ${esc(nm(t.give[0]))} &rarr; <b>${t.get[1]} ${esc(nm(t.get[0]))}</b></span><button class="btn small" data-tr="${i}">Trade</button></div>`;
+  dlgShow(`<h3>Cave Merchant</h3><div class="note">"Not many come down this deep. What are you buying?"</div><div id="mt_rows">${T.map(row).join('')}</div><div class="note" id="mt_st" style="min-height:1.2em"></div>
+    <div class="row"><button class="btn small" data-ok id="mt_ok">Done</button></div>`,b=>{
+    const upd=()=>{for(const btn of b.querySelectorAll('[data-tr]')){const t=T[+btn.dataset.tr];btn.disabled=p.gm!=='creative'&&mtCount(p,t.give[0])<t.give[1];}};upd();
+    for(const btn of b.querySelectorAll('[data-tr]'))btn.addEventListener('click',()=>{const t=T[+btn.dataset.tr];if(!e.alive){dlgClose();return;}if(p.gm!=='creative'&&mtCount(p,t.give[0])<t.give[1])return;
+      if(p.gm!=='creative')mtTake(p,t.give[0],t.give[1]);giveOrDrop(p,t.get[0],t.get[1]);sfx('pick');b.querySelector('#mt_st').textContent='Traded '+t.give[1]+' '+nm(t.give[0])+' for '+t.get[1]+' '+nm(t.get[0])+'.';upd();});
+    b.querySelector('#mt_ok').addEventListener('click',()=>{sfx('click');dlgClose();});});}
+
+// ---------- where they turn up (whoever runs the creatures) ----------
+let mob3SpawnT=3;
+function mob3Near(type,p,r){return mobs.some(m=>m.alive&&m.mob===type&&dist(m.pos,p.pos)<r);}
+function mob3Spawn(dt){mob3SpawnT-=dt;if(mob3SpawnT>0)return;mob3SpawnT=3;if(DIM!=='overworld'||!INF||mobs.length>=50)return;
+  const players=ents.filter(e=>e.kind==='player'&&e.alive&&!e.spectator);if(!players.length)return;const p=players[Math.random()*players.length|0];
+  const k=BIOMES[biomeAt(p.pos[0],p.pos[2])].k;const ring=(a,b)=>{const t=Math.random()*6.283,r=a+Math.random()*(b-a);return [Math.floor(p.pos[0]+Math.cos(t)*r),Math.floor(p.pos[2]+Math.sin(t)*r)];};
+  // Moss Golems: now and then in woods, by day
+  if(['forest','birch','dark','redwood','crimson','jungle','taiga'].includes(k)&&dayAmt()>.5&&!mob3Near('moss_golem',p,96)&&Math.random()<.05){const [x,z]=ring(22,40);
+    if(chunkReadyAt(x,z)&&BIOMES[biomeAt(x,z)].k===k){const y=surfY(x,z)+1;if(floorOk(x,y,z)&&openAt(x,y+2,z)&&openAt(x+1,y,z))spawnMob('moss_golem',[x+.5,y,z+.5]);}}
+  // the Cave Merchant: deep underground, rarely
+  if(p.pos[1]<SEA-14&&!mob3Near('cave_merchant',p,120)&&Math.random()<.03){for(let t=0;t<6;t++){const [x,z]=ring(10,22);if(!chunkReadyAt(x,z))continue;let y=Math.floor(p.pos[1])+4;
+      for(let s=0;s<10;s++,y--){if(y<4)break;if(floorOk(x,y,z)&&(lightAt(x,y,z)>>4)<4&&y<surfY(x,z)-6){spawnMob('cave_merchant',[x+.5,y,z+.5]);if(p===player)chatMsg('You hear someone humming in the dark...','#c8b080',false);return;}}}}
+  if(sDiff()<=0)return;
+  // Ash Walkers roam the Ashlands by day as well
+  if(k==='ashlands'&&mobs.filter(m=>m.alive&&m.mob==='ash_walker'&&dist(m.pos,p.pos)<48).length<4&&Math.random()<.35){const [x,z]=ring(18,32);if(chunkReadyAt(x,z)){const y=surfY(x,z)+1;if(floorOk(x,y,z))spawnMob('ash_walker',[x+.5,y,z+.5]);}}
+  // Deep Sea Guardians: in the Abyssal Reef, when you swim there
+  if(k==='abyss'&&(p.inWater||seaWaterAt(p.pos[0],p.pos[1]+.5,p.pos[2]))&&mobs.filter(m=>m.alive&&m.mob==='deep_sea_guardian'&&dist(m.pos,p.pos)<48).length<3&&Math.random()<.4){
+    for(let t=0;t<6;t++){const [x,z]=ring(14,30);if(!chunkReadyAt(x,z))continue;const y=Math.floor(p.pos[1])-4-(Math.random()*8|0);const c=seaCol(x+.5,z+.5,y);if(!c||c.top-c.bot<4)continue;spawnMob('deep_sea_guardian',[x+.5,Math.max(c.bot+2,Math.min(c.top-2,y)),z+.5]);break;}}}
+{const s0=mobSpawnTick;mobSpawnTick=function(dt){s0(dt);try{if(MATCH.mode==='survival')mob3Spawn(dt);}catch(e){console.error(e);}};}
+// tamed Dream Foxes are saved like other pets (they have an owner); Moss Golems and merchants are left alone by the despawner when near a player
+
+// ================= Big structures and villages =================
+// Worlds made from version 3.5 on (generator 4) have big structures, placed one per large stretch of land:
+//   The Fallen Kingdom   - a ruined castle: walls, towers, a gatehouse, a courtyard of knights, traps, a hidden vault behind the
+//                          throne, and the throne room where the Fallen King waits (boss)
+//   The Lost Laboratory  - an abandoned lab underground, under a small hatch: tanks, cages, brewing stands, escaped experiments
+//   Sky Ruins            - floating islands high above the land with a ruined temple and broken bridges
+//   The Underground City - a great cavern deep down with streets, houses, a tower and the ones who still guard it
+//   Deserted Pirate Ships - at sea, with tattered sails, a captain's cabin and skeleton crews
+//   Cliff villages and swamp villages, with villagers you can trade with (one cliff village house hides a lab under its carpet)
+// The secret bases are in 15zl_bases.js. Everything is worked out from the seed, so every player sees the same structures.
+
+// ---------- the framework ----------
+// Each kind has a grid of cells; each cell may hold one, at a place picked from the seed. A structure is a block list
+// (STRUCTS, like the strongholds) handed out chunk by chunk as the land is made.
+const BIG={kinds:[],planned:new Set(),list:[],marks:new Map(),done:new Set(),trapT:new Map()};
+function bigKind(o){BIG.kinds.push(o);}
+function bigH(x,z){return colInfo2(Math.round(x),Math.round(z)).h;}
+function bigFlat(x,z,r){let lo=1e9,hi=-1e9,s=0,n=0;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,-r],[r,-r],[-r,r]]){const h=bigH(x+a,z+b);lo=Math.min(lo,h);hi=Math.max(hi,h);s+=h;n++;}return {lo,hi,avg:Math.round(s/n)};}
+// one candidate per cell, worked out from the seed alone (cached)
+const BIG_CAND=new Map();
+function bigCand(K,ki,i,j){const key=K.k+':'+i+','+j;if(BIG_CAND.has(key))return BIG_CAND.get(key);let o=null;const S=WSEED,s=S+K.salt,C=K.cell;
+  if(hash2(i,j,s)<=K.ch){const m=K.reach+24;const x=Math.round(i*C+m+hash2(i,j,s+1)*(C-2*m)),z=Math.round(j*C+m+hash2(i,j,s+2)*(C-2*m));
+    if(Math.hypot(x,z)>=160){const c=colInfo2(x,z);const info={b:BIOMES[c.b].k,h:c.h,under:c.under,m:c.m,river:c.river,cont:c.cont,lava:c.lava};const site=K.site(x,z,info,hash2(i,j,s+3));
+      if(site){const bb=site.bb||K.reach;o={x0:x-bb,z0:z-bb,x1:x+bb,z1:z+bb,id:key,kind:K.k,K,x,z,site,r:hash2(i,j,s+4),pri:ki*10+hash2(i,j,s+5)};}}}
+  if(BIG_CAND.size>20000)BIG_CAND.clear();BIG_CAND.set(key,o);return o;}
+// a candidate is built unless it would overlap one that comes first (by kind, then by the seed): the same answer whatever order the land is explored in
+function bigWins(o){for(let ki=0;ki<BIG.kinds.length;ki++){const K=BIG.kinds[ki];const C=K.cell,R=K.reach+8;
+    for(let j=Math.floor((o.z0-R)/C);j<=Math.floor((o.z1+R)/C);j++)for(let i=Math.floor((o.x0-R)/C);i<=Math.floor((o.x1+R)/C);i++){const q=bigCand(K,ki,i,j);if(!q||q===o||q.pri>=o.pri)continue;
+      if(q.x0<o.x1+8&&q.x1>o.x0-8&&q.z0<o.z1+8&&q.z1>o.z0-8)return false;}}return true;}
+function bigPlan(cx,cz){if(GENV<4)return;
+  for(let ki=0;ki<BIG.kinds.length;ki++){const K=BIG.kinds[ki];const C=K.cell,R=K.reach+16;const i0=Math.floor((cx*16-R)/C),i1=Math.floor((cx*16+16+R)/C),j0=Math.floor((cz*16-R)/C),j1=Math.floor((cz*16+16+R)/C);
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const key=K.k+':'+i+','+j;if(BIG.planned.has(key))continue;BIG.planned.add(key);
+      const o=bigCand(K,ki,i,j);if(!o||!bigWins(o))continue;BIG.list.push(o);const {x,z}=o;
+      STRUCTS.overworld.push({x0:o.x0,z0:o.z0,x1:o.x1,z1:o.z1,id:key,build:put=>{const R=n=>hash3(x,z,n,WSEED+K.salt+77);K.build(o,put,R);}});}}}
+{const r0=structReset;structReset=function(){r0();BIG.planned.clear();BIG_CAND.clear();BIG.list=[];BIG.marks.clear();BIG.trapT.clear();};}
+{const s0=structApply;structApply=function(dim,cx,cz){if(dim==='overworld'&&GENV>=4)try{bigPlan(cx,cz);}catch(e){console.warn('big',e);}return s0(dim,cx,cz);};}
+// markers: places where something happens when a player comes near (creatures appear, a trap goes off, a wall opens)
+function bigMark(id,o){if(!BIG.marks.has(id))BIG.marks.set(id,Object.assign({id},o));}
+// building helpers (absolute coordinates)
+function bigTools(put,R){let n=0;const rnd=()=>R(1000+(n++));
+  const box=(x0,y0,z0,x1,y1,z1,b)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)put(x,y,z,typeof b==='function'?b(x,y,z):b);};
+  const shell=(x0,y0,z0,x1,y1,z1,wall,inside=0)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const w=x===x0||x===x1||y===y0||y===y1||z===z0||z===z1;put(x,y,z,w?(typeof wall==='function'?wall(x,y,z):wall):inside);}};
+  const brick=()=>{const r=rnd();return r<.55?B.SBRICK:r<.8?B.MSBRICK:B.CRACKED;};
+  const ladder=(x,y0,y1,z,dir)=>{for(let y=y0;y<=y1;y++)put(x,y,z,37+dir);};   // dir: 0 wall at -z, 1 at +x, 2 at +z, 3 at -x
+  const chest=(x,y,z,t)=>{put(x,y,z,B.CHEST);lootAdd(x,y,z,t);};
+  return {box,shell,brick,ladder,chest,rnd};}
+// foundations: fill down from a floor so a building on a slope doesn't float
+function bigFound(put,x0,z0,x1,z1,y,b,depth=8){for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)for(let d=1;d<=depth;d++)put(x,y-d,z,b);}
+
+// ---------- the Fallen Kingdom ----------
+const CASTLE_OK=new Set(['plains','hills','forest','birch','savanna','crimson','bone','taiga','dark']);
+bigKind({k:'castle',cell:720,ch:.6,salt:4100,reach:26,
+  site:(x,z,c)=>{if(c.under||c.river>.2||!CASTLE_OK.has(c.b))return null;const f=bigFlat(x,z,18);if(f.hi-f.lo>16||f.lo<SEA+1)return null;return {y:f.avg+1};},
+  build:(o,put,R)=>{const {box,shell,brick,ladder,chest,rnd}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,W=18;
+    // the ground: a level plateau, cleared above
+    box(X-W-4,Y,Z-W-4,X+W+4,Y+22,Z+W+4,0);bigFound(put,X-W-4,Z-W-4,X+W+4,Z+W+4,Y,B.STONE,10);box(X-W-4,Y-1,Z-W-4,X+W+4,Y-1,Z+W+4,(x,y,z)=>rnd()<.7?B.GRASS:B.COARSE_DIRT);
+    // the curtain wall with battlements, broken in places
+    const WH=8;for(let z=Z-W;z<=Z+W;z++)for(let x=X-W;x<=X+W;x++){const edge=Math.max(Math.abs(x-X),Math.abs(z-Z));if(edge<W-1)continue;
+      for(let y=Y-1;y<Y+WH;y++){if(y>Y+3&&R(x*7+z*13+y*3)<.06*(y-Y-2))continue;put(x,y,z,y===Y-1?B.COBBLE:brick());}
+      if(edge===W&&((x+z)&1)&&R(x*3+z*5)>.25)put(x,Y+WH,z,brick());}
+    // the gate (south): an opening with a half-fallen portcullis
+    box(X-2,Y,Z+W-1,X+2,Y+4,Z+W,0);for(let x=X-2;x<=X+2;x++){put(x,Y+4,Z+W,B.IRON_BARS);if(x!==X)put(x,Y+3,Z+W,B.IRON_BARS);}
+    // four towers at the corners, hollow, with ladders
+    for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const tx=X+a*W,tz=Z+b*W;for(let y=Y-1;y<Y+14;y++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dz);if(d>3.4)continue;
+        const wall=d>2.3;if(y>Y+9&&R(tx+dx*7+dz*3+y)<.08*(y-Y-9))continue;put(tx+dx,y,tz+dz,wall||y===Y-1?brick():0);}
+      for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++)if(Math.hypot(dx,dz)<=3.4&&((dx+dz)&1))put(tx+dx,Y+14,tz+dz,brick());
+      const lx=tx-a*2,lz=tz;ladder(lx,Y,Y+13,lz,a>0?3:1);put(tx,Y,tz-b*3,0);put(tx,Y+1,tz-b*3,0);put(tx,Y+8,tz,B.TORCH);}
+    // the courtyard: a well, ruined barracks, a chest or two
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){put(X+10+dx,Y-1,Z+9+dz,dx||dz?B.COBBLE:B.WATER);if(dx||dz)put(X+10+dx,Y,Z+9+dz,B.MOSSY);}
+    for(const bx of [X-14,X+11]){shell(bx,Y-1,Z-14,bx+4,Y+4,Z-8,(x,y,z)=>y===Y-1?B.PLANKS:R(x+y*5+z*3)<.22?0:brick());box(bx+1,Y,Z-8,bx+3,Y+2,Z-8,0);chest(bx+2,Y,Z-13,'castle');put(bx+1,Y,Z-13,B.CRAFTING);}
+    bigMark(o.id+':court',{x:X,y:Y,z:Z+6,r:22,mobs:[['ancient_knight',4]]});
+    // the keep: the throne room (boss arena)
+    const K=8,KH=12,kz=Z-4;shell(X-K,Y-1,kz-K,X+K,Y+KH,kz+K,(x,y,z)=>y===Y-1?((x+z)&1?B.SBRICK:B.CHISELED):brick());
+    for(let y=Y+KH+1;y<=Y+KH+2;y++)for(let z=kz-K;z<=kz+K;z++)for(let x=X-K;x<=X+K;x++)if((Math.abs(x-X)===K||Math.abs(z-kz)===K)&&((x+z)&1)&&y===Y+KH+1)put(x,y,z,brick());
+    box(X-1,Y,kz+K,X+1,Y+4,kz+K,0);
+    for(const [a,b] of [[-5,-5],[5,-5],[-5,0],[5,0],[-5,5],[5,5]])for(let y=Y;y<Y+KH;y++)put(X+a,y,kz+b,y%4===0?B.CHISELED:B.SBRICK);
+    for(let z=kz-6;z<=kz+K;z++)put(X,Y,z,B.WOOL_RED);for(const [a,b] of [[-5,-5],[5,-5],[-5,0],[5,0],[-5,5],[5,5]])put(X+a+(a<0?1:-1),Y+3,kz+b,B.TORCH);
+    // the throne
+    for(let dx=-1;dx<=1;dx++){put(X+dx,Y,kz-6,B.GOLDB);put(X+dx,Y,kz-7,B.GOLDB);}put(X,Y+1,kz-7,B.GOLDB);put(X,Y+2,kz-7,B.GOLDB);put(X-1,Y+1,kz-7,B.GOLDB);put(X+1,Y+1,kz-7,B.GOLDB);
+    for(let y=Y+5;y<Y+KH;y+=3)for(const [a,b] of [[0,-K+1],[-K+1,0],[K-1,0]])put(X+a,y,kz+b,B.GLOW||B.TORCH);
+    bigMark(o.id+':king',{x:X,y:Y,z:kz,r:7,boss:'fallen_king',bossAt:[X,Y,kz-4]});
+    // a hidden passage behind the throne: a wall of cracked bricks, and the vault beyond
+    for(let y=Y;y<=Y+2;y++)put(X,y,kz-K,B.CRACKED);box(X,Y,kz-K-3,X,Y+2,kz-K-1,0);
+    shell(X-3,Y-1,kz-K-9,X+3,Y+4,kz-K-3,B.SBRICK);box(X-2,Y,kz-K-8,X+2,Y+3,kz-K-4,0);put(X,Y,kz-K-3,0);put(X,Y+1,kz-K-3,0);put(X,Y+2,kz-K-3,0);
+    chest(X-2,Y,kz-K-8,'castle_vault');chest(X+2,Y,kz-K-8,'castle_vault');put(X,Y,kz-K-8,B.GOLDB);put(X-1,Y,kz-K-8,B.GOLDB);put(X+1,Y,kz-K-8,B.DIAMONDB);put(X,Y+2,kz-K-4,B.GLOW);
+    // traps: a pit in front of the keep (its floor gives way), arrows in the gate passage
+    for(let z=kz+K+2;z<=kz+K+4;z++)for(let x=X-1;x<=X+1;x++){put(x,Y-1,z,B.COBBLE);for(let d=2;d<=7;d++)put(x,Y-d,z,d>=6?B.WEB:0);}
+    bigMark(o.id+':pit',{x:X,y:Y,z:kz+K+3,box:[X-1,Y-1,kz+K+2,X+1,Y+2,kz+K+4],trap:'pit',blocks:[[X-1,Y-1,kz+K+2,X+1,Y-1,kz+K+4]]});
+    for(const s of [-1,1]){put(X+s*3,Y+1,Z+W-1,B.DISPENSER||B.CHISELED);}
+    bigMark(o.id+':arrows',{x:X,y:Y,z:Z+W-1,box:[X-2,Y,Z+W-2,X+2,Y+3,Z+W],trap:'arrows',from:[[X-3,Y+1.5,Z+W-1],[X+3,Y+1.5,Z+W-1]]});}});
+
+// ---------- the Lost Laboratory ----------
+bigKind({k:'lab',cell:560,ch:.55,salt:4200,reach:20,
+  site:(x,z,c)=>{if(c.under||c.lava>=0||c.b==='ocean'||c.b==='river'||c.b==='abyss')return null;const f=bigFlat(x,z,14);return {g:bigH(x,z)+1,y:Math.max(10,f.lo-24)};},
+  build:(o,put,R)=>{const {box,shell,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,G=o.site.g;
+    const wall=(x,y,z)=>y%5===0?B.IRON_BLOCK:B.QUARTZ;
+    // the hatch on the surface: a small iron hut with a ladder down
+    shell(X-2,G-1,Z-2,X+2,G+3,Z+2,(x,y,z)=>y===G+3?B.IRON_BLOCK:B.SBRICK);box(X,G,Z+2,X,G+1,Z+2,0);put(X-1,G+2,Z+1,B.LAMP);
+    // the main hall
+    shell(X-10,Y-1,Z-12,X+10,Y+6,Z+2,wall);box(X-9,Y-1,Z-11,X+9,Y-1,Z+1,(x,y,z)=>(x+z)&1?B.QUARTZ:B.QUARTZ_CHISELED||B.QUARTZ);
+    for(let x=X-8;x<=X+8;x+=4)put(x,Y+6,Z-5,B.LAMP);
+    // tanks of glass along the walls; one still holds something
+    for(const tx of [X-8,X-4,X+4,X+8]){shell(tx-1,Y,Z-11,tx+1,Y+4,Z-9,B.GLASS,B.WATER);put(tx,Y+5,Z-10,B.IRON_BLOCK);}
+    bigMark(o.id+':tank',{x:X-8,y:Y+1,z:Z-10,r:16,mobs:[['deep_sea_guardian',1]],at:[X-8,Y+1.5,Z-10]});
+    // benches with brewing stands and cauldrons, cages of iron bars, broken glass
+    for(let x=X-6;x<=X+6;x+=3){put(x,Y,Z-3,B.QUARTZ);put(x,Y+1,Z-3,(x/3|0)%2?B.BREWING_STAND||B.CAULDRON:B.CAULDRON||B.QUARTZ);}
+    for(const cx of [X-8,X+7])for(let y=Y;y<Y+3;y++)for(let dz=0;dz<3;dz++)for(let dx=0;dx<2;dx++)if(dx===0||dz===0||dz===2)put(cx+dx,y,Z-1-dz,R(cx+y+dz)<.3?0:B.IRON_BARS);
+    chest(X-9,Y,Z+1,'lab');chest(X+9,Y,Z+1,'lab');
+    // side rooms: the office and the reactor
+    shell(X-18,Y-1,Z-9,X-10,Y+5,Z-1,wall);box(X-10,Y,Z-6,X-10,Y+2,Z-4,0);box(X-17,Y-1,Z-8,X-11,Y-1,Z-2,B.WOOL_GRAY||B.WOOL);put(X-16,Y,Z-7,B.BOOKSHELF);put(X-15,Y,Z-7,B.BOOKSHELF);put(X-12,Y,Z-7,B.CRAFTING);chest(X-17,Y,Z-2,'lab');put(X-14,Y+5,Z-5,B.LAMP);
+    shell(X+10,Y-1,Z-9,X+18,Y+5,Z-1,B.IRON_BLOCK);box(X+10,Y,Z-6,X+10,Y+2,Z-4,0);
+    for(let y=Y;y<Y+4;y++)put(X+14,y,Z-5,y===Y+3?B.BEACON||B.GLOW:B.GLASS);put(X+14,Y,Z-5,B.SEA_LANTERN);for(const [a,b] of [[-2,-2],[2,-2],[-2,2],[2,2]])put(X+14+a,Y,Z-5+b,B.REDSTONE_BLOCK||B.LAMP);
+    // the shaft from the hatch comes down through the roof of the hall
+    for(let y=Y+6;y<G;y++){for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)put(X+dx,y,Z+dz,dx||dz?B.IRON_BLOCK:0);}ladder(X,Y,G-1,Z,0);put(X,Y+1,Z-1,B.IRON_BLOCK);put(X,Y+2,Z-1,B.IRON_BLOCK);put(X,Y+3,Z-1,B.IRON_BLOCK);put(X,Y+4,Z-1,B.IRON_BLOCK);put(X,Y+5,Z-1,B.IRON_BLOCK);
+    bigMark(o.id+':lab',{x:X,y:Y,z:Z-5,r:14,mobs:[['void_stalker',1],['zombie',2]]});}});
+
+// ---------- Sky Ruins ----------
+bigKind({k:'sky',cell:640,ch:.5,salt:4300,reach:36,
+  site:(x,z,c)=>{if(c.b==='ocean'||c.b==='abyss')return null;return {y:Math.min(WY-16,Math.max(bigH(x,z)+40,128))};},
+  build:(o,put,R)=>{const {box,brick,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y;
+    const island=(cx,cy,cz,rad,top)=>{const ri=Math.ceil(rad);for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){const d=Math.hypot(dx,dz)/rad;if(d>1)continue;const dep=Math.round((1-d*d)*rad*.9+R(dx*3+dz*7+cx)*2);
+        for(let k=0;k<=dep;k++)put(cx+dx,cy-k,cz+dz,k===0?(top||B.GRASS):k<3?B.DIRT:B.STONE);if(d>.75&&R(dx*5+dz*11+cz)<.12)for(let k=1;k<=2+(R(dx+dz)*5|0);k++)put(cx+dx,cy-dep-k,cz+dz,B.VINE);}};
+    island(X,Y,Z,11);
+    // the temple: a floor of quartz, broken columns, half a roof
+    box(X-6,Y,Z-6,X+6,Y,Z+6,(x,y,z)=>(x+z)&1?B.QUARTZ:B.QUARTZ_CHISELED||B.QUARTZ);
+    for(const [a,b] of [[-6,-6],[-2,-6],[2,-6],[6,-6],[-6,6],[-2,6],[2,6],[6,6],[-6,-2],[6,-2],[-6,2],[6,2]]){const h=2+(R(a*7+b*3)*6|0);for(let y=Y+1;y<=Y+h;y++)put(X+a,y,Z+b,B.QUARTZ_PILLAR||B.QUARTZ);}
+    for(let z=Z-6;z<=Z-2;z++)for(let x=X-6;x<=X+6;x++)if(R(x*3+z*11)<.7)put(x,Y+7,z,B.QUARTZ);
+    chest(X,Y+1,Z,'sky');put(X,Y+1,Z-2,B.GOLDB);put(X-1,Y+1,Z-2,B.GLOW);put(X+1,Y+1,Z-2,B.GLOW);
+    // smaller islands around, joined by broken bridges
+    const n=3+(R(1)*2|0);for(let k=0;k<n;k++){const a=k/n*6.283+R(2),d=19+R(3+k)*5;const ix=Math.round(X+Math.cos(a)*d),iz=Math.round(Z+Math.sin(a)*d),iy=Y+Math.round((R(10+k)-.5)*8);island(ix,iy,iz,4+R(20+k)*3);
+      if(R(30+k)<.5)chest(ix,iy+1,iz,'sky');else for(let i=0;i<5;i++)put(ix,iy+1+i,iz,B.LOG);
+      const L=Math.ceil(d);for(let i=8;i<L-3;i++){if(R(40+k*50+i)<.3)continue;const t=i/L;const px=Math.round(X+(ix-X)*t),pz=Math.round(Z+(iz-Z)*t),py=Math.round(Y+(iy-Y)*t);put(px,py,pz,B.PLANKS);}}
+    bigMark(o.id+':sky',{x:X,y:Y+1,z:Z,r:16,mobs:[['ancient_knight',2]]});}});
+
+// ---------- the Underground City ----------
+bigKind({k:'city',cell:960,ch:.5,salt:4400,reach:100,
+  site:(x,z,c)=>{if(c.under||c.b==='ocean'||c.b==='abyss')return null;const f=bigFlat(x,z,30);const y=Math.max(8,f.lo-38);if(f.lo-y<30)return null;return {y,g:bigH(x+34,z)+1};},
+  build:(o,put,R)=>{const {box,shell,brick,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,C=30,H=22;
+    // the cavern: rough walls and ceiling
+    for(let z=Z-C-2;z<=Z+C+2;z++)for(let x=X-C-2;x<=X+C+2;x++){const d=Math.max(Math.abs(x-X),Math.abs(z-Z));const top=H-Math.max(0,d-C+4)*2+Math.round(fbm(x/9,z/9,WSEED+4401,2)*5);
+      for(let y=Y-2;y<=Y+H+3;y++){const yy=y-Y;if(yy<0){put(x,y,z,B.STONE);continue;}put(x,y,z,yy<top&&d<=C?0:B.STONE);}}
+    // streets of stone bricks in a grid, lamp posts
+    box(X-C,Y-1,Z-C,X+C,Y-1,Z+C,(x,y,z)=>((x-X)%10===0||(z-Z)%10===0)?B.SBRICK:B.STONE);
+    for(let z=Z-C+5;z<=Z+C-5;z+=10)for(let x=X-C+5;x<=X+C-5;x+=10){if(Math.abs(x-X)<6&&Math.abs(z-Z)<6)continue;
+      // a house on each block: walls, a doorway, windows, a flat roof; some fallen in
+      const w=2+(R(x*3+z)*2|0),h=4+(R(x+z*7)*5|0);const ruin=R(x*7+z*3)<.3;
+      for(let y=Y;y<=Y+h;y++)for(let dz=-w;dz<=w;dz++)for(let dx=-w;dx<=w;dx++){const edge=Math.abs(dx)===w||Math.abs(dz)===w;if(!edge&&y<Y+h)continue;if(ruin&&y>Y+1&&R(dx*5+dz*3+y*11+x)<.4)continue;
+        if(edge&&y>Y&&y<Y+3&&(dx===0||dz===0)&&y===Y+2)continue;put(x+dx,y,z+dz,y===Y+h?B.SBR_SLAB||B.SBRICK:brick());}
+      box(x,Y,z+w,x,Y+1,z+w,0);put(x-w+1,Y+2,z,B.GLOW);
+      if(R(x+z*13)<.45)chest(x+w-1,Y,z-w+1,'city');
+      put(x+5,Y,z+5,B.NB_FENCE||B.FENCE);put(x+5,Y+1,z+5,B.NB_FENCE||B.FENCE);put(x+5,Y+2,z+5,B.GLOW);}
+    // the tower in the plaza reaches the roof of the cavern
+    for(let y=Y;y<Y+H;y++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dz);if(d>3.3)continue;put(X+dx,y,Z+dz,d>2.3?(y%6===0?B.CHISELED:brick()):0);}
+    box(X,Y,Z+3,X,Y+1,Z+3,0);ladder(X,Y,Y+H-2,Z-2,0);chest(X+1,Y,Z-1,'city');for(let y=Y+4;y<Y+H;y+=5)put(X+2,y,Z,B.GLOW);
+    // the way in: a ruined gateway on the surface and a long stairway down
+    const gz=Z;for(let i=0;i<90;i++){const x=X+C+1+i,y=Y+i;const h=bigH(x,gz);
+      for(let dz=-1;dz<=1;dz++){put(x,y-1,gz+dz,B.SBRICK);for(let k=0;k<=4;k++)put(x,y+k,gz+dz,0);if(y+5<h)put(x,y+5,gz+dz,brick());}
+      if(y+5<h){put(x,y+2,gz-2,brick());put(x,y+2,gz+2,brick());if(i%8===4)put(x,y+3,gz+1,B.TORCH);}
+      if(y>=h){for(let k=0;k<5;k++)for(const dz of [-2,2])put(x+1,y+k,gz+dz,brick());for(let dz=-2;dz<=2;dz++)put(x+1,y+5,gz+dz,R(dz+9)<.3?0:brick());break;}}
+    bigMark(o.id+':city',{x:X,y:Y,z:Z,r:28,mobs:[['ancient_knight',3],['void_stalker',2],['skeleton',3]]});}});
+
+// ---------- Deserted Pirate Ships ----------
+bigKind({k:'ship',cell:512,ch:.6,salt:4500,reach:16,
+  site:(x,z,c)=>{if(!c.under||(c.b!=='ocean'&&c.b!=='abyss'))return null;if(c.h>SEA-6)return null;return {y:SEA,ax:hash2(x,z,4501)<.5};},
+  build:(o,put,R)=>{const {box,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,ax=o.site.ax;const P=(a,y,b,bl)=>ax?put(X+a,y,Z+b,bl):put(X+b,y,Z+a,bl);
+    const plank=B.DARK_OAK_PLANKS||B.SPRUCE_PLANKS,trim=B.SPRUCE_PLANKS,L=12;
+    // the hull: wide in the middle, narrow at the bow, the stern squared off; hollow inside
+    const half=a=>{const t=(a+L)/(2*L);return t>.8?Math.max(0,Math.round(3*(1-(t-.8)/.2*1.1))):3;};
+    for(let a=-L;a<=L;a++){const w=half(a);for(let y=Y-4;y<=Y+2;y++){const ww=y<Y-2?w-1:w;if(ww<0)continue;for(let b=-ww;b<=ww;b++){const edge=Math.abs(b)===ww||y===Y-4||a===-L||(w===0);P(a,y,b,edge?(y===Y+2?trim:plank):(y===Y-1?plank:0));}}
+      for(let b=-w;b<=w;b++)P(a,Y+1,b,Math.abs(b)===w?trim:plank);if(w>0&&(a&1))for(const s of [-1,1])P(a,Y+2,b0(w,s),trim);}
+    function b0(w,s){return w*s;}
+    // the deck above the waterline, the captain's cabin at the stern, a hold below
+    for(let a=-L;a<=-L+5;a++)for(let y=Y+2;y<=Y+5;y++)for(let b=-3;b<=3;b++){const e=a===-L||a===-L+5||Math.abs(b)===3||y===Y+5;P(a,y,b,e?trim:0);}
+    P(-L+5,Y+2,0,0);P(-L+5,Y+3,0,0);P(-L+2,Y+3,-3,B.GLASS_PANE||B.GLASS);P(-L+2,Y+3,3,B.GLASS_PANE||B.GLASS);
+    if(ax)chest(X-L+1,Y+2,Z,'pirate');else chest(X,Y+2,Z-L+1,'pirate');P(-L+1,Y+4,1,B.TORCH);
+    if(ax)chest(X+2,Y-3,Z-1,'pirate');else chest(Z-Z+X-1,Y-3,Z+2,'pirate');
+    for(let a=-2;a<=2;a++)P(a,Y+1,0,a===0?0:plank);
+    // two masts with tattered black sails and a crow's nest
+    for(const m of [-3,5]){for(let y=Y-3;y<=Y+13;y++)P(m,y,0,B.SPRUCE_LOG);for(let y=Y+6;y<=Y+11;y++)for(let b=-3;b<=3;b++){if(R(m*31+y*7+b)<.18)continue;P(m+1,y,b,B.WOOL_BLACK||B.WOOL);}
+      for(let b=-4;b<=4;b++)P(m+1,Y+12,b,B.SPRUCE_LOG);}
+    for(let a=4;a<=6;a++)for(let b=-1;b<=1;b++)P(a,Y+14,b,trim);P(5,Y+15,0,B.WOOL_BLACK||B.WOOL);
+    // cannons
+    for(const a of [-4,0,4])for(const s of [-1,1]){P(a,Y+2,3*s,B.COAL||B.OBSIDIAN);}
+    bigMark(o.id+':crew',{x:X,y:Y+2,z:Z,r:20,mobs:[['skeleton',3]]});}});
+
+// ---------- villages: on cliffs and in swamps, with villagers ----------
+function bigHouse(put,R,x,y,z,o){const {box,shell,chest}=bigTools(put,R);const w=o.w||3,h=o.h||4,mat=o.mat||B.PLANKS,frame=o.frame||B.LOG;
+  shell(x-w,y-1,z-w,x+w,y+h,z+w,(xx,yy,zz)=>yy===y-1?mat:(Math.abs(xx-x)===w&&Math.abs(zz-z)===w)?frame:yy===y+h?mat:mat);
+  for(let k=0;k<=w;k++)box(x-w+k,y+h+1+k,z-w+k,x+w-k,y+h+1+k,z+w-k,o.roof||B.SPRUCE_PLANKS);
+  box(x,y,z+w,x,y+1,z+w,0);put(x-w,y+1,z,B.GLASS_PANE||B.GLASS);put(x+w,y+1,z,B.GLASS_PANE||B.GLASS);put(x,y+h-1,z,B.GLOW);
+  if(o.chest)chest(x-w+1,y,z-w+1,o.chest);if(o.table)put(x+w-1,y,z-w+1,B.CRAFTING);}
+bigKind({k:'cliffvil',cell:560,ch:.55,salt:4600,reach:40,
+  site:(x,z,c)=>{if(c.under||c.river>.2)return null;if(!(c.b==='hills'||(c.m>.4&&['plains','forest','taiga','birch','savanna','hills','bone','crimson'].includes(c.b))))return null;return {};},
+  build:(o,put,R)=>{const {box}=bigTools(put,R);const X=o.x,Z=o.z;const n=5+(R(1)*3|0);const houses=[];
+    for(let k=0;k<n;k++){const a=k/n*6.283+R(2),d=k?9+R(3+k)*13:0;const hx=Math.round(X+Math.cos(a)*d),hz=Math.round(Z+Math.sin(a)*d);const y=bigH(hx,hz)+1;if(y<=SEA+1)continue;
+      bigFound(put,hx-3,hz-3,hx+3,hz+3,y,B.COBBLE,6);box(hx-3,y,hz-3,hx+3,y+9,hz+3,0);bigHouse(put,R,hx,y,hz,{mat:k%2?B.PLANKS:B.SPRUCE_PLANKS,frame:k%2?B.LOG:B.SPRUCE_LOG,chest:R(10+k)<.6?'village':null,table:k===1});
+      houses.push([hx,y,hz]);
+      // steps down the slope in front of the door
+      let sy=y-1;for(let s=4;s<12&&sy>0;s++){const gy=bigH(hx,hz+s);if(gy>=sy)break;put(hx,sy,hz+s,B.COBBLE);sy--;}
+      put(hx+4,y,hz+4,B.FENCE);put(hx+4,y+1,hz+4,B.FENCE);put(hx+4,y+2,hz+4,B.GLOW);}
+    // the lab under one house: its floor carpet hides a ladder down
+    if(houses.length>1){const [hx,y,hz]=houses[1];const lx=hx+1,lz=hz+1;put(lx,y,lz,B.CARPET);put(lx,y-1,lz,0);for(let yy=y-14;yy<y-1;yy++)put(lx,yy,lz,0);
+      for(let yy=y-14;yy<y;yy++)put(lx,yy,lz+1,B.STONE);for(let yy=y-14;yy<y-1;yy++)put(lx,yy,lz,39);put(lx,y-1,lz,39);
+      const ly=y-16;const {shell,chest}=bigTools(put,R);shell(lx-5,ly-1,lz-6,lx+3,ly+4,lz+1,(xx,yy,zz)=>yy%4===0?B.IRON_BLOCK:B.QUARTZ);put(lx,ly+4,lz,39);put(lx,ly+3,lz,39);put(lx,ly+2,lz,39);put(lx,ly+1,lz,39);put(lx,ly,lz,39);
+      put(lx-4,ly,lz-5,B.BREWING_STAND||B.CAULDRON);put(lx-2,ly,lz-5,B.CAULDRON||B.QUARTZ);chest(lx+2,ly,lz-5,'lab');put(lx-1,ly+3,lz-3,B.LAMP);put(lx-4,ly,lz,B.BOOKSHELF);put(lx-4,ly+1,lz,B.BOOKSHELF);}
+    bigMark(o.id+':folk',{x:X,y:bigH(X,Z)+1,z:Z,r:30,villagers:4,repeat:true});}});
+bigKind({k:'swampvil',cell:560,ch:.55,salt:4700,reach:24,
+  site:(x,z,c)=>{if(!['dark','mushroom','jungle','forest','dream'].includes(c.b))return null;if(c.h>SEA+6)return null;return {y:Math.max(SEA,c.h)+3};},
+  build:(o,put,R)=>{const {box}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y;const n=4+(R(1)*2|0);const pts=[];
+    for(let k=0;k<n;k++){const a=k/n*6.283+R(2),d=k?8+R(3+k)*6:0;pts.push([Math.round(X+Math.cos(a)*d),Math.round(Z+Math.sin(a)*d)]);}
+    for(const [hx,hz] of pts){for(const [a,b] of [[-3,-3],[3,-3],[-3,3],[3,3]])for(let y=Y-1;y>Y-10;y--)put(hx+a,y,hz+b,B.LOG);box(hx-3,Y,hz-3,hx+3,Y+8,hz+3,0);
+      bigHouse(put,R,hx,Y,hz,{w:3,h:4,mat:B.SPRUCE_PLANKS,frame:B.LOG,roof:B.DARK_OAK_PLANKS||B.SPRUCE_PLANKS,chest:R(hx)<.5?'village':null});
+      for(let k=0;k<6;k++)put(hx-3+(R(hx+k)*7|0),Y-1-(R(hz+k)*3|0),hz-4,B.VINE);}
+    // boardwalks between the huts, lily pads around
+    for(let k=1;k<pts.length;k++){const [ax,az]=pts[0],[bx,bz]=pts[k];const L=Math.ceil(Math.hypot(bx-ax,bz-az));for(let i=0;i<=L;i++){const px=Math.round(ax+(bx-ax)*i/L),pz=Math.round(az+(bz-az)*i/L);put(px,Y-1,pz,B.SPRUCE_PLANKS);if(i%4===0){put(px+1,Y,pz,B.FENCE);put(px+1,Y+1,pz,B.GLOW);}}}
+    for(let k=0;k<18;k++){const a=R(100+k)*6.283,d=R(130+k)*18;const lx=Math.round(X+Math.cos(a)*d),lz=Math.round(Z+Math.sin(a)*d);if(colInfo2(lx,lz).under)put(lx,SEA+1,lz,B.LILY);}
+    bigMark(o.id+':folk',{x:X,y:Y,z:Z,r:26,villagers:3,repeat:true});}});
+
+// ---------- loot ----------
+Object.assign(LOOT_TABLES,{
+  castle:[['iron_ingot',2,6,.6],['gold_ingot',1,4,.5],['iron_sword',1,1,.3],['iron_chestplate',1,1,.2],['bread',2,5,.6],['emerald',1,4,.4],['ancient_relic',1,1,.25],['arrow',4,12,.5]],
+  castle_vault:[['diamond',2,5,.8],['gold_ingot',4,10,.9],['emerald',4,10,.7],['golden_apple',1,2,.6],['ancient_relic',1,2,.7],['diamond_sword',1,1,.3],['diamond_chestplate',1,1,.2],['totem',1,1,.15]],
+  lab:[['potion_night_vision',1,2,.5],['potion_strength',1,1,.3],['potion_regeneration',1,1,.3],['ender_pearl',1,3,.5],['redstone',4,12,.6],['diamond',1,2,.25],['glass_bottle',2,5,.5],['frost_shard',2,4,.3],['crystal_shard',2,6,.4],['blaze_powder',1,3,.3]],
+  sky:[['diamond',1,3,.5],['golden_apple',1,2,.5],['feather',4,10,.6],['winged_boots',1,1,.2],['feather_charm',1,1,.3],['ender_pearl',1,2,.4],['ancient_relic',1,1,.4],['gold_ingot',2,6,.5]],
+  city:[['iron_ingot',2,6,.6],['gold_ingot',1,4,.5],['diamond',1,2,.25],['emerald',1,5,.5],['ancient_relic',1,1,.35],['bone',2,8,.5],['bread',1,3,.4],['iron_pickaxe',1,1,.2]],
+  pirate:[['gold_ingot',3,10,.8],['emerald',2,8,.6],['diamond',1,3,.35],['heart_of_the_sea',1,1,.2],['compass',1,1,.4],['raw_fish',2,6,.5],['gunpowder',2,6,.5],['iron_sword',1,1,.3],['nautilus_shell',1,3,.3]],
+  village:[['bread',2,6,.7],['apple',1,4,.5],['wheat',3,8,.5],['emerald',1,3,.4],['iron_ingot',1,3,.3],['carrot',1,4,.4],['sweet_berries',2,6,.4]]});
+
+// ---------- what happens near the markers ----------
+// creatures: the host makes them once (a village keeps a few villagers about); traps go off for whoever walks in
+XSAVE.push({save:d=>{d.bigDone=[...BIG.done];},reset:()=>{BIG.done.clear();},load:o=>{for(const k of o.bigDone||[])BIG.done.add(k);}});
+const inBox=(p,b)=>p[0]>=b[0]&&p[0]<=b[3]+1&&p[1]>=b[1]&&p[1]<=b[4]+1&&p[2]>=b[2]&&p[2]<=b[5]+1;
+function bigMarkTick(dt){if(DIM!=='overworld'||!INF||GENV<4||!BIG.marks.size)return;const host=isHost()||dimLocal();
+  const players=ents.filter(e=>e.kind==='player'&&e.alive&&!e.spectator);
+  for(const M of BIG.marks.values()){
+    if(M.trap||M.door){const p=player;if(!p||!p.alive||p.gm==='creative'||p.spectator)continue;if(!inBox(p.pos,M.box))continue;const t=BIG.trapT.get(M.id)||0;if(perfT<t)continue;BIG.trapT.set(M.id,perfT+(M.trap==='arrows'?2.5:1e9));bigTrap(M,p);continue;}
+    if(!host||BIG.done.has(M.id))continue;
+    let near=null;for(const q of players)if(dist(q.pos,[M.x,M.y,M.z])<M.r){near=q;break;}if(!near||!chunkReadyAt(M.x,M.z))continue;
+    if(M.villagers){if(M.nextT&&perfT<M.nextT)continue;M.nextT=perfT+60;const have=mobs.filter(m=>m.alive&&m.mob==='villager'&&dist(m.pos,[M.x,M.y,M.z])<M.r+10).length;for(let i=have;i<M.villagers;i++)bigSpawnNear('villager',M,{color:Math.random()*4|0});continue;}
+    BIG.done.add(M.id);
+    if(M.boss){const e=spawnMob(M.boss,M.bossAt.map((v,i)=>v+(i===1?0:.5)));e.yaw=e.bodyYaw=e.headYaw=0;if(near===player)chatMsg('The Fallen King rises from his throne!','#ffcc55',false);sfx&&mobSndRaw(e,['mob/wither/spawn','mob/enderdragon/growl']);continue;}
+    for(const [t,n] of M.mobs||[])for(let i=0;i<n;i++)bigSpawnNear(t,M);}}
+function bigSpawnNear(type,M,o){for(let k=0;k<12;k++){const x=Math.floor(M.x+(Math.random()-.5)*Math.min(20,M.r)),z=Math.floor(M.z+(Math.random()-.5)*Math.min(20,M.r));
+    if(M.at){spawnMob(type,M.at.slice(),o);return true;}for(let y=Math.floor(M.y)+6;y>M.y-6;y--)if(floorOk(x,y,z)){spawnMob(type,[x+.5,y,z+.5],o);return true;}}return false;}
+function bigTrap(M,p){
+  if(M.trap==='pit'){const L=[];for(const [x0,y0,z0,x1,y1,z1] of M.blocks)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)L.push(x,y,z,0);applyBlockList(L,true);sfx('break',{pos:p.pos});chatMsg('The floor gives way!','#ff8855',false);}
+  else if(M.trap==='arrows'){for(const f of M.from){const d=[p.pos[0]-f[0],p.pos[1]+1-f[1],p.pos[2]-f[2]];const L=Math.hypot(...d)||1;spawnProj('arrow',f.slice(),[d[0]/L*1.8,d[1]/L*1.8+.05,d[2]/L*1.8],null,0,null,false);}
+    if(Math.random()<.7)damage(p,3,null,'shot');psnd(['random/bow'],M.from[0],1,1);}
+  else if(M.door){const L=[];for(const [x,y,z] of M.door)L.push(x,y,z,0);applyBlockList(L,true);psnd(['tile/piston/out','block/piston/extend'],[M.x,M.y,M.z],.8,1);chatMsg('Something clicks, and a wall slides open...','#c8b080',false);}}
+{const t0=survTick;survTick=function(dt){t0(dt);try{bigMarkTick(dt);}catch(e){console.error(e);}};}
+
+// ---------- the Fallen King ----------
+MOB_T.fallen_king={name:'The Fallen King',hp:320,hw:.45,eh:2.9,model:'zombie',kind:'hostile',spd:.6,chase:.95,dmg:11,drops:[['ancient_relic',2,3],['diamond',2,5],['gold_ingot',4,8],['golden_apple',1,2]],rare:[['totem',.5]],xp:60,col:'#d8a838',scale:1.5,boss:true,noEgg:false};
+MOB_TYPES.push('fallen_king');MOB_TEXKEYS.push('fallen_king');MOB_SND.fallen_king={hurt:['mob/skeleton/hurt'],death:['mob/wither/death','mob/enderdragon/end']};
+item('spawn_egg_fallen_king',{name:'Spawn The Fallen King',type:'mat',stack:64,color:'#3a2a10',color2:'#e8c040',spawn:'fallen_king',tip:['Right click the ground to spawn The Fallen King']});
+{const p0=packLoadMobs;packLoadMobs=async function(get){const n=await p0(get);try{const z=await get('textures/entity/zombie/zombie.png');if(z){const M=PACK.mobs=PACK.mobs||{};const base=imgToCanvas(dvPal(dvFull(z),'0a0806 1a140e 2a2016 3a2c1e 4e3c28'),64,64,0,0,z.width,z.width);const g=base.getContext('2d');g.imageSmoothingEnabled=false;
+    for(const L of ['gold_layer_2','gold_layer_1']){const a=await get('textures/models/armor/'+L+'.png');if(a)g.drawImage(a,0,0,a.width,a.height,0,0,64,32);}
+    // the crown and the burning eyes
+    g.fillStyle='#ffd83a';for(let x=8;x<16;x++){g.fillRect(x,7,1,1);if(x%2===0)g.fillRect(x,6,1,1);}g.fillStyle='#ff3a10';g.fillRect(9,12,2,1);g.fillRect(13,12,2,1);M.fallen_king=base;mobTexDirty=true;}}catch(e){}return n;};}
+// what it does: slams the ground, calls knights at half health, and its blows burn
+{const u0=updateMob;updateMob=function(e,dt){const r=u0(e,dt);if(e.mob!=='fallen_king'||!e.alive)return r;const B2=e.boss2||(e.boss2={slam:6,called:false});
+  B2.slam-=dt;const t=e.target;if(t&&B2.slam<=0&&dist(t.pos,e.pos)<7){B2.slam=7+Math.random()*3;spawnParticles(e.pos[0],e.pos[1]+.2,e.pos[2],40,[.6,.5,.4],3,'poof');GZ.shake=Math.max(GZ.shake||0,.6);
+    for(const q of hitList()){if(q===e||!q.alive||dist(q.pos,e.pos)>6)continue;const d=[q.pos[0]-e.pos[0],q.pos[2]-e.pos[2]];damage(q,Math.max(2,6*diffMul()),e,'melee',[d[0],d[1],2,0,0]);}mobSndRaw(e,['random/explode']);}
+  if(!B2.called&&e.health<e.maxHp*.5){B2.called=true;for(let i=0;i<2;i++)spawnMob('ancient_knight',[e.pos[0]+(i?2:-2),e.pos[1],e.pos[2]+1]);spawnParticles(e.pos[0],e.pos[1]+2,e.pos[2],30,[1,.8,.2],2);}
+  return r;};}
+{const h0=hurt;hurt=function(e,amt,src,cause,kb,raw,ii){if(e&&e.mob==='fallen_king'&&cause!=='void')amt*=.7;return h0(e,amt,src,cause,kb,raw,ii);};}
+{const b0=drawBossBar;drawBossBar=function(){b0();if(!INF||!player||hideGui||DIM!=='overworld')return;const k=mobs.find(m=>m.mob==='fallen_king'&&m.alive&&dist(m.pos,camPos)<48);if(!k)return;
+  const w=Math.min(420,W*.6),x=(W-w)/2,y=22+mobs.filter(m=>(m.mob==='megalodon'||m.mob==='kraken')&&m.alive&&dist(m.pos,camPos)<40).length*30;hc.save();txt(MOB_T.fallen_king.name,W/2,y-6,16,'#ffd860','center');
+  hc.fillStyle='rgba(20,10,0,.85)';hc.fillRect(x,y,w,8);const gr=hc.createLinearGradient(0,y,0,y+8);gr.addColorStop(0,'#ffd040');gr.addColorStop(1,'#8a5a08');hc.fillStyle=gr;hc.fillRect(x,y,w*Math.max(0,k.health/k.maxHp),8);
+  hc.strokeStyle='#000';hc.strokeRect(x+.5,y+.5,w-1,7);hc.restore();};}
+
+// ---------- villagers ----------
+MOB_T.villager={name:'Villager',hp:20,hw:.3,eh:1.95,model:'villager3',kind:'passive',spd:.3,flee:.9,drops:[],xp:0,col:'#b08060'};MOB_TYPES.push('villager');
+const VILL_KINDS=['farmer','librarian','priest','butcher'];for(const k of VILL_KINDS)MOB_TEXKEYS.push('villager_'+k);
+item('spawn_egg_villager',{name:'Spawn Villager',type:'mat',stack:64,color:'#563c33',color2:'#bd8b72',spawn:'villager',tip:['Right click the ground to spawn a Villager']});
+{const s0=spawnMob;spawnMob=function(type,pos,o={}){const e=s0(type,pos,o);if(type==='villager')e.color=o.color!=null?o.color:(o.id?0:Math.random()*4|0);return e;};}
+{const k0=mobTexKey;mobTexKey=function(e){if(e.mob==='villager')return 'villager_'+VILL_KINDS[(e.color|0)%4];return k0(e);};}
+{const p0=packLoadMobs;packLoadMobs=async function(get){const n=await p0(get);try{const M=PACK.mobs=PACK.mobs||{};for(const k of VILL_KINDS){const i=await get('textures/entity/villager/'+k+'.png');if(i)M['villager_'+k]=imgToCanvas(i,64,64,0,0,i.width,i.height);}mobTexDirty=true;}catch(e){}return n;};}
+{const p0=procMobTex;procMobTex=function(k){if(k.startsWith('villager_')){const c=mkCanvas(64,64),g=c.getContext('2d');g.fillStyle=['#7a5a30','#e0e0d0','#8a3aa0','#e0e0e0'][VILL_KINDS.indexOf(k.slice(9))]||'#888';g.fillRect(0,0,64,64);g.fillStyle='#b88a6a';g.fillRect(0,0,32,18);return c;}return p0(k);};}
+{const d0=drawMob;drawMob=function(e){if(e.mob==='villager'){const MD=MOB_MODELS.villager3;const by=e.bodyYaw==null?e.yaw:e.bodyYaw;MD.head.r=[-(e.pitch||0),-((e.headYaw==null?e.yaw:e.headYaw)-by),0];const ls=e.limbSwing||0,la=Math.min(1,e.limbAmt||0);
+    MD.rleg.r=[Math.cos(ls*.6662)*.7*la,0,0];MD.lleg.r=[Math.cos(ls*.6662+Math.PI)*.7*la,0,0];}return d0(e);};}
+{const u0=updateMob;updateMob=function(e,dt){const r=u0(e,dt);if(e.mob==='villager'&&e.alive){const q=nearestPlayer(e,4);if(q){e.mot[0]*=.5;e.mot[2]*=.5;const want=Math.atan2(-(q.pos[0]-e.pos[0]),-(q.pos[2]-e.pos[2]));e.bodyYaw+=angTo(e.bodyYaw,want)*Math.min(1,dt*4);e.headYaw=e.yaw=e.bodyYaw;}}return r;};}
+// their trades, by what they do
+const VILL_TRADES={farmer:[{give:['wheat',20],get:['emerald',1]},{give:['carrot',15],get:['emerald',1]},{give:['emerald',1],get:['bread',6]},{give:['emerald',1],get:['apple',4]},{give:['emerald',2],get:['golden_carrot',3]}],
+  librarian:[{give:['paper',24],get:['emerald',1]},{give:['emerald',2],get:['b'+B.BOOKSHELF,1]},{give:['emerald',3],get:['compass',1]},{give:['emerald',8],get:['diamond_pickaxe_e_efficiency2',1]},{give:['emerald',6],get:['bow_e_power2',1]}],
+  priest:[{give:['rotten_flesh',24],get:['emerald',1]},{give:['emerald',1],get:['redstone',2]},{give:['emerald',3],get:['ender_pearl',1]},{give:['emerald',2],get:['potion_regeneration',1]},{give:['emerald',2],get:['potion_night_vision',1]}],
+  butcher:[{give:['raw_porkchop',10],get:['emerald',1]},{give:['raw_chicken',12],get:['emerald',1]},{give:['emerald',1],get:['cooked_beef',5]},{give:['emerald',1],get:['cooked_porkchop',5]},{give:['coal',15],get:['emerald',1]}]};
+{const i0=mobInteract;mobInteract=function(p,s){if(INF&&p.alive){const m=lookMob(p,3.5);if(m&&m.mob==='villager'&&m.alive){p.swing=1;const k=VILL_KINDS[(m.color|0)%4];
+      const T=VILL_TRADES[k].filter(t=>ITEMS[t.give[0]]&&ITEMS[t.get[0]]);tradeDialog(m,'Villager ('+k[0].toUpperCase()+k.slice(1)+')','"Hello there! Want to trade?"',T);return true;}}return i0(p,s);};}
+// the trade box (shared with the Cave Merchant's)
+function tradeDialog(e,title,line,T){const p=player;const nm=id=>(ITEMS[id]&&ITEMS[id].name)||id;
+  const row=(t,i)=>`<div class="row" style="justify-content:space-between;gap:10px;margin:4px 0"><span>${t.give[1]} ${esc(nm(t.give[0]))} &rarr; <b>${t.get[1]} ${esc(nm(t.get[0]))}</b></span><button class="btn small" data-tr="${i}">Trade</button></div>`;
+  dlgShow(`<h3>${esc(title)}</h3><div class="note">${esc(line)}</div><div>${T.map(row).join('')}</div><div class="note" id="mt_st" style="min-height:1.2em"></div><div class="row"><button class="btn small" data-ok id="mt_ok">Done</button></div>`,b=>{
+    const upd=()=>{for(const btn of b.querySelectorAll('[data-tr]')){const t=T[+btn.dataset.tr];btn.disabled=p.gm!=='creative'&&mtCount(p,t.give[0])<t.give[1];}};upd();
+    for(const btn of b.querySelectorAll('[data-tr]'))btn.addEventListener('click',()=>{const t=T[+btn.dataset.tr];if(!e.alive){dlgClose();return;}if(p.gm!=='creative'&&mtCount(p,t.give[0])<t.give[1])return;
+      if(p.gm!=='creative')mtTake(p,t.give[0],t.give[1]);giveOrDrop(p,t.get[0],t.get[1]);sfx('pick');b.querySelector('#mt_st').textContent='Traded '+t.give[1]+' '+nm(t.give[0])+' for '+t.get[1]+' '+nm(t.get[0])+'.';upd();});
+    b.querySelector('#mt_ok').addEventListener('click',()=>{sfx('click');dlgClose();});});}
+
+// ================= Secret bases =================
+// Hidden places someone built and left behind (generator 4 worlds), each hard to spot until you know what to look for:
+//   Waterfall Hideout   - a room in a hillside behind a curtain of falling water
+//   Mountain Bunker     - an iron bunker under a mountain top; a hatch with a ladder leads down
+//   Giant Tree Base     - a huge hollow tree with a ladder inside and a treehouse in its crown
+//   Hollow Mountain Base - a great dome hollowed out inside a mountain, reached by a tunnel in its side
+//   Fake Lava Pool      - a pool of lava that isn't: step in and you drop into a base below
+//   Hidden Library      - stairs down from a small ruin end at a wall of bookshelves... which opens when you walk up to it
+//   Bedrock Laboratory  - a lab at the very bottom of the world, walled with bedrock; a narrow shaft leads down to it
+//   Ocean Floor Bunker  - a bunker of prismarine and glass on the sea floor, with a dry tube up to a little raft
+//   Abandoned Mine Base - old mine tunnels with rails and supports, and the miners' base at the end
+// (The Village Underground Lab is under the carpet of a house in a cliff village: see 15zk_structs.js.)
+
+// ---------- the fake lava ----------
+{let id=VB.lastId+1;def(id,19,19,19,{solid:false,opaque:true,light:15,fakeLava:true});BLOCK_NAMES[id]='Fake Lava';BLOCK_COL[id]='#e8701a';B.FAKE_LAVA=id;VB.lastId=id;
+  item('b'+id,{name:'Fake Lava',type:'block',block:id,stack:64,color:'#e8701a',tip:['Looks like lava. Isn\'t.']});MINE_T_X[id]=.5;
+  atlasCanvas=makeProcAtlas();try{reuploadAtlas();}catch(e){}}
+
+// ---------- helpers ----------
+const DIR4=[[1,0],[-1,0],[0,1],[0,-1]];
+// the way down a hillside: the direction in which the land falls most within d blocks
+function downhill(x,z,d){let best=null,bh=1e9;for(const [a,b] of DIR4){const h=bigH(x+a*d,z+b*d);if(h<bh){bh=h;best=[a,b];}}return {dir:best,h:bh};}
+// dig a tunnel from (x,y,z) along dir until it comes out of the ground (or n blocks), 3 wide and 3 high
+function tunnelOut(put,x,y,z,dir,n,floor){const [a,b]=dir;for(let i=0;i<n;i++){const px=x+a*i,pz=z+b*i;const h=bigH(px,pz);
+  for(let w=-1;w<=1;w++){const qx=px+(b!==0?w:0),qz=pz+(a!==0?w:0);put(qx,y-1,qz,floor);for(let k=0;k<3;k++)put(qx,y+k,qz,0);}if(i>2&&y+1>h)return [px,pz,i];}return [x+a*(n-1),z+b*(n-1),n];}
+const BASE_LAND=c=>!c.under&&c.b!=='ocean'&&c.b!=='abyss'&&c.b!=='river'&&c.lava<0;
+
+// ---------- Waterfall Hideout ----------
+bigKind({k:'waterfall',cell:520,ch:.6,salt:5100,reach:28,
+  site:(x,z,c)=>{if(!BASE_LAND(c)||c.m<.3||c.h<SEA+12)return null;const d=downhill(x,z,12);if(c.h-d.h<7)return null;return {dir:d.dir,y:d.h+1};},
+  build:(o,put,R)=>{const {box,shell,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,[a,b]=o.site.dir;
+    // the room, inside the hill
+    shell(X-5,Y-1,Z-5,X+5,Y+4,Z+5,(x,y,z)=>y===Y-1?B.SPRUCE_PLANKS:R(x*3+y+z*7)<.25?B.MOSSY:B.COBBLE);
+    put(X,Y+3,Z,B.GLOW);put(X-4,Y,Z-4,B.CRAFTING);put(X-3,Y,Z-4,B.FURNACE);chest(X+4,Y,Z-4,'base');chest(X+4,Y,Z+4,'base');put(X-4,Y,Z+4,B.BOOKSHELF);put(X-4,Y+1,Z+4,B.BOOKSHELF);
+    for(let i=-4;i<=4;i+=2)put(X+i,Y,Z,B.WOOL_BLUE||B.WOOL);
+    // the passage out, and the falling water in front of its mouth
+    const [mx,mz,n]=tunnelOut(put,X+a*6,Y,Z+b*6,[a,b],14,B.SPRUCE_PLANKS);
+    const fx=mx+a,fz=mz+b;const top=Math.max(Y+4,bigH(fx-a*2,fz-b*2)+1);
+    for(let w=-1;w<=1;w++){const qx=fx+(b!==0?w:0),qz=fz+(a!==0?w:0);for(let y=Y;y<=top;y++)put(qx,y,qz,B.WATER);
+      for(let k=1;k<=3;k++){const px=qx+a*k,pz=qz+b*k;put(px,Y-1,pz,B.WATER);put(px,Y-2,pz,B.WATER);put(px,Y-3,pz,B.GRAVEL);for(let y=Y;y<Y+4;y++)put(px,y,pz,0);}
+      put(qx,Y-1,qz,B.WATER);put(qx,Y-2,qz,B.STONE);}
+    bigMark(o.id+':m',{x:X,y:Y,z:Z,r:8,mobs:[]});}});
+
+// ---------- Mountain Bunker ----------
+bigKind({k:'bunker',cell:600,ch:.55,salt:5200,reach:12,
+  site:(x,z,c)=>{if(!BASE_LAND(c)||c.m<.45||c.h<SEA+28)return null;return {g:c.h+1};},
+  build:(o,put,R)=>{const {box,shell,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,G=o.site.g,Y=G-14;
+    shell(X-6,Y-1,Z-5,X+6,Y+4,Z+5,(x,y,z)=>y===Y+4||y===Y-1?B.IRON_BLOCK:B.SBRICK);box(X-5,Y-1,Z-4,X+5,Y-1,Z+4,B.WOOL_GRAY||B.WOOL);
+    for(const x of [X-3,X+3])put(x,Y+4,Z,B.LAMP);
+    put(X-5,Y,Z-4,B.CRAFTING);put(X-4,Y,Z-4,B.FURNACE);put(X-3,Y,Z-4,B.ANVIL||B.IRON_BLOCK);chest(X+5,Y,Z-4,'bunker');chest(X+5,Y,Z-3,'bunker');
+    for(let x=X-5;x<=X-2;x++){put(x,Y,Z+4,B.BOOKSHELF);put(x,Y+1,Z+4,B.BOOKSHELF);}
+    for(let y=Y;y<Y+3;y++)put(X+5,y,Z+4,B.IRON_BARS);put(X+3,Y,Z+4,B.WOOL_RED);put(X+4,Y,Z+4,B.WOOL_RED);
+    // the shaft and the hatch
+    for(let y=Y+4;y<=G;y++)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)put(X+dx,y,Z+dz,dx||dz?B.IRON_BLOCK:0);ladder(X,Y,G-1,Z,0);put(X,G,Z,B.TRAPDOOR_IRON||0);
+    bigMark(o.id+':m',{x:X,y:Y,z:Z,r:7,mobs:[['zombie',1]]});}});
+
+// ---------- Giant Tree Base ----------
+const TREEBASE_OK={forest:[B.LOG,B.LEAVES],birch:[B.BIRCH_LOG,B.BIRCH_LEAVES],dark:[B.DARK_OAK_LOG,B.DARK_OAK_LEAVES],jungle:[B.JLOG,B.JLEAVES],redwood:[B.REDWOOD_LOG,B.REDWOOD_LEAVES],crimson:[B.CRIMSON_LOG,B.CRIMSON_LEAVES],taiga:[B.SPRUCE_LOG,B.SPRUCE_LEAVES]};
+bigKind({k:'treebase',cell:480,ch:.55,salt:5300,reach:14,
+  site:(x,z,c)=>{if(!BASE_LAND(c)||!TREEBASE_OK[c.b]||c.h>SEA+40)return null;return {y:c.h+1,b:c.b};},
+  build:(o,put,R)=>{const {box,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,[LOG,LEAF]=TREEBASE_OK[o.site.b];const H=24;
+    // the trunk: 4x4, hollow, with a doorway and a ladder up the inside
+    for(let y=Y-2;y<Y+H;y++)for(let dz=-2;dz<=1;dz++)for(let dx=-2;dx<=1;dx++){const edge=dx===-2||dx===1||dz===-2||dz===1;put(X+dx,y,Z+dz,edge||y<Y?LOG:0);}
+    for(const [a,b] of [[-3,-1],[2,0],[-1,-3],[0,2],[-3,0],[2,-1]])for(let y=Y-2;y<Y+1+(R(a*3+b)*3|0);y++)put(X+a,y,Z+b,LOG);
+    put(X-1,Y,Z+1,0);put(X-1,Y+1,Z+1,0);ladder(X,Y,Y+H-1,Z-1,0);
+    // the crown: a platform, a treehouse, branches and leaves
+    const P=Y+H;box(X-5,P,Z-5,X+5,P,Z+5,B.PLANKS);put(X,P,Z-1,0);put(X,P,Z-1,37);
+    for(let y=P+1;y<=P+4;y++)for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const edge=Math.abs(dx)===3||Math.abs(dz)===3;if(!edge)continue;if(y===P+2&&(dx===0||dz===0))put(X+dx,y,Z+dz,B.GLASS_PANE||B.GLASS);else put(X+dx,y,Z+dz,B.PLANKS);}
+    box(X,P+1,Z+3,X,P+2,Z+3,0);box(X-3,P+5,Z-3,X+3,P+5,Z+3,B.PLANKS);
+    chest(X-2,P+1,Z-2,'base');put(X+2,P+1,Z-2,B.CRAFTING);put(X+2,P+1,Z+2,B.WOOL_RED);put(X+1,P+1,Z+2,B.WOOL_RED);put(X,P+4,Z,B.GLOW);
+    for(const [dx,dz] of [[-5,-5],[5,-5],[-5,5],[5,5]]){put(X+dx,P+1,Z+dz,B.FENCE);put(X+dx,P+2,Z+dz,B.GLOW);}
+    for(let x=X-5;x<=X+5;x++)for(const z of [Z-5,Z+5])if((x+z)&1)put(x,P+1,z,B.FENCE);
+    g3leaves(put,R,X,P+8,Z,8,LEAF);
+    for(let k=0;k<4;k++){const a=k*1.57+R(k)*.6,yy=P-4-(R(k+9)*4|0);let bx=X,bz=Z;for(let i=2;i<=7;i++){bx=Math.round(X+Math.cos(a)*i);bz=Math.round(Z+Math.sin(a)*i);put(bx,yy+(i>>2),bz,LOG);}g3leaves(put,R,bx,yy+3,bz,3.5,LEAF);}
+    bigMark(o.id+':m',{x:X,y:P,z:Z,r:6,mobs:[]});}});
+function g3leaves(put,R,x,y,z,rad,leaf){const ri=Math.ceil(rad);for(let dy=-ri;dy<=ri;dy++)for(let dz=-ri;dz<=ri;dz++)for(let dx=-ri;dx<=ri;dx++){const d=Math.hypot(dx,dy*1.6,dz);if(d>rad||(d>rad-1&&R(dx*7+dy*3+dz*11)<.4))continue;if(dy<-1&&Math.hypot(dx,dz)<4.5)continue;put(x+dx,y+dy,z+dz,leaf);}}
+
+// ---------- Hollow Mountain Base ----------
+bigKind({k:'hollowmt',cell:720,ch:.6,salt:5400,reach:56,
+  site:(x,z,c)=>{if(!BASE_LAND(c)||c.m<.5||c.h<SEA+40)return null;const d=downhill(x,z,24);if(c.h-d.h<14)return null;return {dir:d.dir,y:Math.max(SEA+4,d.h+1)};},
+  build:(o,put,R)=>{const {box,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,[a,b]=o.site.dir;
+    // the dome
+    const rx=13,ry=10;for(let dy=0;dy<=ry;dy++)for(let dz=-rx;dz<=rx;dz++)for(let dx=-rx;dx<=rx;dx++){const d=Math.hypot(dx/rx,dy/ry,dz/rx);if(d<=1)put(X+dx,Y+dy,Z+dz,0);else if(d<=1.12)put(X+dx,Y+dy,Z+dz,B.STONE);}
+    for(let dz=-rx;dz<=rx;dz++)for(let dx=-rx;dx<=rx;dx++)if(Math.hypot(dx,dz)<=rx)put(X+dx,Y-1,Z+dz,(dx+dz)&1?B.SBRICK:B.STONE);
+    for(let k=0;k<8;k++){const t=k/8*6.283;put(Math.round(X+Math.cos(t)*7),Y+Math.round(ry*.85),Math.round(Z+Math.sin(t)*7),B.GLOW);}put(X,Y+ry-1,Z,B.GLOW);
+    // a small house inside, fields, a well
+    bigHouse(put,R,X-5,Y,Z-5,{w:3,h:4,mat:B.SPRUCE_PLANKS,frame:B.SPRUCE_LOG,chest:'base',table:true});
+    for(let dz=0;dz<5;dz++)for(let dx=0;dx<6;dx++)put(X+3+dx,Y-1,Z+3+dz,dx===2?B.WATER:B.FARMLAND||B.DIRT);
+    for(let dz=0;dz<5;dz++)for(let dx=0;dx<6;dx++)if(dx!==2&&B.WHEAT_7)put(X+3+dx,Y,Z+3+dz,B.WHEAT_7);
+    chest(X+6,Y,Z-4,'base');put(X+7,Y,Z-4,B.FURNACE);put(X+8,Y,Z-4,B.FURNACE);
+    tunnelOut(put,X+a*(rx-1),Y,Z+b*(rx-1),[a,b],40,B.SBRICK);
+    bigMark(o.id+':m',{x:X,y:Y,z:Z,r:12,mobs:[]});}});
+
+// ---------- Fake Lava Pool ----------
+bigKind({k:'fakelava',cell:480,ch:.6,salt:5500,reach:10,
+  site:(x,z,c)=>{if(!BASE_LAND(c)||!['desert','savanna','ashlands','ashen','plains','bone','hills'].includes(c.b))return null;const f=bigFlat(x,z,4);if(f.hi-f.lo>3)return null;return {y:f.avg};},
+  build:(o,put,R)=>{const {box,shell,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y;
+    for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const d=Math.hypot(dx,dz);if(d>3.4)continue;put(X+dx,Y,Z+dz,d>2.4?(R(dx*3+dz)<.5?B.BASALT:B.STONE):B.FAKE_LAVA);for(let y=Y+1;y<Y+4;y++)put(X+dx,y,Z+dz,0);}
+    // the drop: a shaft into water, then the base
+    const F=Y-13;shell(X-6,F-1,Z-6,X+6,F+5,Z+6,(x,y,z)=>y===F-1?B.NETHER_BRICK:(B.MAGMA_BRICKS||B.NETHER_BRICK));
+    for(let y=F;y<Y;y++)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)put(X+dx,y,Z+dz,0);
+    // a deep pool to land in, sunk into the floor
+    for(let y=F-5;y<=F-1;y++)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const edge=Math.abs(dx)===2||Math.abs(dz)===2||y===F-5;put(X+dx,y,Z+dz,edge?B.NETHER_BRICK:B.WATER);}
+    chest(X+5,F,Z-5,'fake');chest(X+5,F,Z+5,'fake');put(X-5,F,Z-5,B.CRAFTING);put(X-5,F,Z+5,B.BREWING_STAND||B.CAULDRON);
+    for(const [a,b] of [[-4,0],[4,0],[0,-4],[0,4]])put(X+a,F+4,Z+b,B.GLOW);
+    bigMark(o.id+':m',{x:X,y:F,z:Z,r:8,mobs:[]});}});
+
+// ---------- Hidden Library ----------
+bigKind({k:'library',cell:560,ch:.55,salt:5600,reach:34,
+  site:(x,z,c)=>{if(!BASE_LAND(c)||c.h>SEA+50)return null;const f=bigFlat(x,z,3);if(f.hi-f.lo>3)return null;return {g:f.avg+1};},
+  build:(o,put,R)=>{const {box,shell,brick,chest}=bigTools(put,R);const X=o.x,Z=o.z,G=o.site.g,Y=G-16;
+    // the ruin on the surface: a few walls of mossy brick round a stair going down
+    for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const edge=Math.abs(dx)===2||Math.abs(dz)===2;if(edge){const h=1+(R(dx*5+dz)*3|0);for(let y=G;y<G+h;y++)put(X+dx,y,Z+dz,brick());}put(X+dx,G-1,Z+dz,B.MSBRICK);}
+    for(let i=0;i<=G-Y;i++){const y=G-1-i,z=Z-1-i;for(let k=0;k<5;k++)put(X,y+k,z,k===0?B.SBRICK:0);put(X,y+5,z,B.SBRICK);put(X-1,y+2,z,B.SBRICK);put(X+1,y+2,z,B.SBRICK);put(X,y+1,z,0);if(i%5===2)put(X+1,y+2,z,B.TORCH);}
+    put(X,G-1,Z,0);put(X,G-1,Z-1,0);
+    // the end of the stair: a wall of bookshelves... and the room behind it
+    const ez=Z-2-(G-Y),LZ=ez-1;for(let y=Y;y<=Y+3;y++)for(let x=X-1;x<=X+1;x++)put(x,y,ez,y<Y+2&&x===X?B.BOOKSHELF:B.SBRICK);
+    shell(X-7,Y-1,LZ-11,X+7,Y+6,LZ,B.SBRICK);box(X-6,Y-1,LZ-10,X+6,Y-1,LZ-1,(x,y,z)=>(x+z)&1?B.PLANKS:B.SPRUCE_PLANKS);
+    for(let y=Y;y<=Y+4;y++)for(let z=LZ-10;z<=LZ-1;z++)for(const x of [X-6,X+6])put(x,y,z,y===Y+4?B.PLANKS:B.BOOKSHELF);
+    for(let y=Y;y<=Y+4;y++)for(let x=X-6;x<=X+6;x++)put(x,y,LZ-10,y===Y+4?B.PLANKS:B.BOOKSHELF);
+    for(const sx of [-3,3])for(let z=LZ-8;z<=LZ-3;z++)for(let y=Y;y<=Y+2;y++)put(X+sx,y,z,B.BOOKSHELF);
+    put(X,Y,LZ-7,B.ENCHANT_TABLE||B.BOOKSHELF);for(let z=LZ-9;z<=LZ-1;z++)put(X,Y-1,z,B.WOOL_RED);put(X,Y,LZ-1,B.BOOKSHELF);put(X,Y+1,LZ-1,B.BOOKSHELF);
+    for(let x=X-1;x<=X+1;x++)for(let y=Y;y<=Y+1;y++)put(x,y,LZ,x===X?B.BOOKSHELF:B.SBRICK);
+    chest(X-5,Y,LZ-9,'library');chest(X+5,Y,LZ-9,'library');chest(X+5,Y,LZ-2,'library');
+    for(const [a,b] of [[-4,-2],[4,-2],[-4,-8],[4,-8],[0,-5]])put(X+a,Y+5,LZ+b,B.GLOW);
+    // walk up to the bookshelves at the foot of the stair and they slide away
+    bigMark(o.id+':door',{x:X,y:Y,z:ez+1,box:[X-1,Y,ez+1,X+1,Y+2,ez+2],door:[[X,Y,ez],[X,Y+1,ez],[X,Y,LZ],[X,Y+1,LZ]]});}});
+
+// ---------- Bedrock Laboratory ----------
+bigKind({k:'bedrocklab',cell:640,ch:.5,salt:5700,reach:10,
+  site:(x,z,c)=>{if(!BASE_LAND(c))return null;return {g:c.h+1};},
+  build:(o,put,R)=>{const {box,shell,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,G=o.site.g,Y=2;
+    shell(X-6,Y-1,Z-5,X+6,Y+5,Z+5,B.BEDROCK);box(X-5,Y-1,Z-4,X+5,Y-1,Z+4,(x,y,z)=>(x+z)&1?B.QUARTZ:B.OBSIDIAN);
+    for(const x of [X-3,X+3])put(x,Y+5,Z,B.SEA_LANTERN);
+    put(X,Y,Z,B.BEACON||B.DIAMONDB);for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1],[-1,0],[1,0]])put(X+a,Y-1,Z+b,B.DIAMONDB);
+    chest(X-5,Y,Z-4,'bedrock');chest(X+5,Y,Z-4,'bedrock');put(X-5,Y,Z+4,B.BREWING_STAND||B.CAULDRON);put(X-4,Y,Z+4,B.ENCHANT_TABLE||B.BOOKSHELF);put(X+5,Y,Z+4,B.CRAFTING);
+    for(let y=Y;y<Y+3;y++){put(X+4,y,Z+2,B.GLASS);put(X+4,y,Z+3,B.GLASS);}
+    // a one-block shaft with a ladder, from just under the surface down through the bedrock ceiling
+    const sx=X+4,sz=Z-3;for(let y=Y+5;y<G-3;y++)put(sx,y,sz,0);ladder(sx,Y,G-4,sz,0);for(let y=Y+5;y<G-3;y++)put(sx,y,sz-1,y<Y+7?B.BEDROCK:B.STONE);
+    bigMark(o.id+':m',{x:X,y:Y,z:Z,r:7,mobs:[['void_stalker',1]]});}});
+
+// ---------- Ocean Floor Bunker ----------
+bigKind({k:'oceanbunker',cell:520,ch:.6,salt:5800,reach:10,
+  site:(x,z,c)=>{if(!c.under||(c.b!=='ocean'&&c.b!=='abyss')||c.h>SEA-12)return null;return {y:c.h+1};},
+  build:(o,put,R)=>{const {box,shell,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y;
+    shell(X-5,Y-1,Z-5,X+5,Y+5,Z+5,(x,y,z)=>y===Y-1||y===Y+5?B.PRISM_BRICKS:(y===Y+2&&(x===X||z===Z)?B.GLASS:B.DARK_PRISM));
+    put(X,Y+4,Z,B.SEA_LANTERN);for(const [a,b] of [[-4,-4],[4,-4],[-4,4],[4,4]])put(X+a,Y+4,Z+b,B.SEA_LANTERN);
+    chest(X-4,Y,Z-4,'bunker');chest(X+4,Y,Z-4,'bunker');put(X-4,Y,Z+4,B.CRAFTING);put(X-3,Y,Z+4,B.FURNACE);put(X+3,Y,Z+4,B.WOOL_YELLOW||B.WOOL);put(X+4,Y,Z+4,B.WOOL_YELLOW||B.WOOL);
+    // the dry tube up to the surface, and a little raft with a lantern marking it
+    for(let y=Y+5;y<=SEA+1;y++)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)put(X+dx,y,Z+dz,dx||dz?B.GLASS:0);ladder(X,Y,SEA+1,Z,0);
+    for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))===2)put(X+dx,SEA+1,Z+dz,B.SPRUCE_PLANKS);
+    put(X+2,SEA+2,Z+2,B.FENCE);put(X+2,SEA+3,Z+2,B.GLOW);
+    bigMark(o.id+':m',{x:X,y:Y,z:Z,r:6,mobs:[]});}});
+
+// ---------- Abandoned Mine Base ----------
+bigKind({k:'minebase',cell:560,ch:.6,salt:5900,reach:32,
+  site:(x,z,c)=>{if(!BASE_LAND(c))return null;const y=Math.max(10,c.h-32);if(c.h-y<20)return null;return {y,g:c.h+1};},
+  build:(o,put,R)=>{const {box,shell,ladder,chest}=bigTools(put,R);const X=o.x,Z=o.z,Y=o.site.y,G=o.site.g;
+    const corridor=(x0,z0,dx,dz,n)=>{for(let i=0;i<n;i++){const x=x0+dx*i,z=z0+dz*i;for(let w=-1;w<=1;w++){const qx=x+(dz?w:0),qz=z+(dx?w:0);put(qx,Y-1,qz,B.PLANKS);for(let k=0;k<3;k++)put(qx,Y+k,qz,0);}
+      if(R(i*3+x0+z0)<.85)put(x,Y,z,B.RAIL||0);
+      if(i%4===0){for(const w of [-1,1]){const qx=x+(dz?w:0),qz=z+(dx?w:0);put(qx,Y,qz,B.FENCE);put(qx,Y+1,qz,B.FENCE);}for(let w=-1;w<=1;w++)put(x+(dz?w:0),Y+2,z+(dx?w:0),B.PLANKS);if(R(i+7)<.5)put(x+(dz?1:0),Y+1,z+(dx?1:0),B.TORCH);}
+      if(R(i*7+x0)<.08)put(x+(dz?-1:0),Y+2,z+(dx?-1:0),B.WEB);}};
+    corridor(X-20,Z,1,0,41);corridor(X-10,Z-12,0,1,25);corridor(X+10,Z-12,0,1,25);
+    // the miners' base at the east end
+    shell(X+20,Y-1,Z-4,X+28,Y+4,Z+4,(x,y,z)=>y===Y-1?B.PLANKS:B.SPRUCE_LOG);box(X+20,Y,Z-1,X+20,Y+2,Z+1,0);
+    chest(X+27,Y,Z-3,'mine');chest(X+27,Y,Z+3,'mine');put(X+21,Y,Z-3,B.FURNACE);put(X+22,Y,Z-3,B.FURNACE);put(X+23,Y,Z-3,B.CRAFTING);put(X+21,Y,Z+3,B.WOOL_RED);put(X+22,Y,Z+3,B.WOOL_RED);put(X+24,Y+4,Z,B.LAMP);
+    for(let y=Y;y<Y+3;y++)put(X+27,y,Z,B.IRON_ORE);
+    // the shaft up, with a little wooden headframe on top
+    for(let y=Y;y<G;y++)for(let dz=0;dz<2;dz++)for(let dx=0;dx<2;dx++)put(X-20+dx,y,Z-3+dz,0);ladder(X-20,Y,G-1,Z-3,3);for(let y=Y;y<G;y++)put(X-21,y,Z-3,B.PLANKS);
+    for(const [a,b] of [[-1,-1],[2,-1],[-1,2],[2,2]])for(let y=G;y<G+4;y++)put(X-20+a,y,Z-3+b,B.LOG);box(X-21,G+4,Z-4,X-18,G+4,Z-1,B.PLANKS);put(X-19,G+3,Z-2,B.TORCH);
+    bigMark(o.id+':m',{x:X,y:Y,z:Z,r:18,mobs:[['zombie',2],['spider',1]]});}});
+
+Object.assign(LOOT_TABLES,{
+  base:[['bread',2,6,.6],['iron_ingot',2,6,.6],['diamond',1,2,.25],['emerald',1,4,.4],['ender_pearl',1,2,.3],['golden_apple',1,1,.15],['map',1,1,.3],['torch',8,16,.4],['b'+B.TORCH,8,16,.5]],
+  bunker:[['iron_ingot',4,10,.7],['bread',4,10,.7],['diamond',1,3,.3],['redstone',4,12,.5],['iron_chestplate',1,1,.2],['bow',1,1,.3],['arrow',8,24,.5],['golden_apple',1,1,.2],['potion_night_vision',1,1,.3]],
+  fake:[['gold_ingot',4,10,.7],['magma_cream',2,5,.5],['blaze_rod',1,3,.4],['obsidian',2,6,.5],['diamond',1,3,.35],['potion_fire_resistance',1,2,.5],['ruby',1,3,.4]],
+  bedrock:[['diamond',3,8,.9],['emerald',4,10,.7],['golden_apple',1,3,.6],['ancient_relic',1,2,.6],['totem',1,1,.25],['netherite_scrap',1,3,.3],['diamond_pickaxe_e_efficiency2',1,1,.25],['ender_pearl',2,4,.5]],
+  mine:[['iron_ingot',3,8,.7],['coal',6,16,.7],['gold_ingot',1,4,.4],['diamond',1,2,.25],['b'+B.RAIL,4,12,.5],['iron_pickaxe',1,1,.3],['bread',2,4,.4],['b'+B.TORCH,8,16,.5]]});
+
+// ---------- /locate <structure>: the nearest one (operators, or anyone playing alone) ----------
+const LOCATE_NAMES={castle:'castle',kingdom:'castle',fallen_kingdom:'castle',lab:'lab',laboratory:'lab',sky:'sky',sky_ruins:'sky',city:'city',underground_city:'city',ship:'ship',pirate_ship:'ship',
+  village:['cliffvil','swampvil'],cliff_village:'cliffvil',swamp_village:'swampvil',waterfall:'waterfall',bunker:'bunker',mountain_bunker:'bunker',tree_base:'treebase',treebase:'treebase',
+  hollow_mountain:'hollowmt',fake_lava:'fakelava',library:'library',bedrock_lab:'bedrocklab',ocean_bunker:'oceanbunker',mine:'minebase',mine_base:'minebase'};
+function locateBig(kinds,x,z,maxR=3000){for(let r=0;r<=maxR;r+=128)for(let a=0;a<6.283;a+=128/Math.max(r,128))bigPlan(Math.floor((x+Math.cos(a)*r)/16),Math.floor((z+Math.sin(a)*r)/16));
+  let best=null,bd=1e18;for(const o of BIG.list){if(!kinds.includes(o.kind))continue;const d=(o.x-x)**2+(o.z-z)**2;if(d<bd){bd=d;best=o;}}return best;}
+{const c0=serverCmd;serverCmd=function(S,text){const a=String(text).replace(/^\//,'').trim().split(/\s+/);const c=(a[0]||'').toLowerCase();
+  const reply=(t,col='#aaaaaa')=>{if(S.local)chatMsg(t,col,false);else netSend(N.CHAT,{t,c:col},S.id);};
+  if(c==='help'||c==='?'){const r=c0(S,text);reply('Also: /locate <structure> (castle, lab, sky, city, ship, village, waterfall, bunker, tree_base, hollow_mountain, fake_lava, library, bedrock_lab, ocean_bunker, mine)');return r;}
+  if(c!=='locate')return c0(S,text);
+  const C=SRV.cfg;const op=!online||(S.local&&isHost())||!!(C&&(C.ops||[]).includes(String(S.name).toLowerCase()));if(!op){reply('You do not have permission to use this command. Ask the host to /op you.','#ff5555');return;}
+  if(!INF||!survival()||GENV<4){reply('Structures are only in worlds made from version 3.5 on.','#ff5555');return;}
+  const k=LOCATE_NAMES[(a.slice(1).join('_')||'').toLowerCase()];if(!k){reply('Usage: /locate <castle|lab|sky|city|ship|village|waterfall|bunker|tree_base|hollow_mountain|fake_lava|library|bedrock_lab|ocean_bunker|mine>','#ff5555');return;}
+  if(DIM!=='overworld'){reply('Structures are in the Overworld.','#ff5555');return;}const e=S.ent||player;const o=locateBig([].concat(k),e.pos[0],e.pos[2]);
+  if(!o){reply('None found within 3000 blocks.','#ff5555');return;}reply('The nearest is at '+o.x+', '+o.z+' ('+Math.round(Math.hypot(o.x-e.pos[0],o.z-e.pos[2]))+' blocks away).','#55ff55');};}
 
 // ================= Anti-cheat: block the developer tools, and reload the page if they are opened or the game is tampered with =================
 // When it trips, the page reloads straight away WITHOUT saving, so nothing changed from the console is kept.

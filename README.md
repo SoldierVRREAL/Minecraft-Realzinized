@@ -266,6 +266,62 @@ Every block, item, mob and armour texture now comes from the resource pack or is
 - **Screens:** the furnace flame and the arrows in the furnace and the crafting table come from the pack's furnace screen.
 - If you load a newer resource pack that has its own picture for one of these items, the pack's picture is used.
 
+## Structures, villages and secret bases (version 3.5)
+
+Worlds made from version 3.5 on (generator 4) have big structures. Each kind has a grid of large cells and each cell may hold one, at a place picked from the seed. Where two would overlap, the same one always wins, so every player sees the same world whatever order they explore it in. Older worlds don't get them, so nothing lands on top of what you have built. Operators (or anyone playing alone) can find the nearest one with `/locate <structure>`.
+
+| Structure | What is there |
+|---|---|
+| **The Fallen Kingdom** | A ruined castle on a levelled hill: curtain walls with battlements, four towers with ladders, a gatehouse with a fallen portcullis, a courtyard with a well and barracks, and the keep. **Traps:** arrows fly in the gate passage, and the floor in front of the keep gives way into a pit. **Hidden passage:** the wall behind the throne is cracked bricks; break through to the vault (diamonds, gold, relics). **Boss:** the **Fallen King** rises from his throne when you enter (320 health, gold armour, a boss bar; he slams the ground, his armour takes 30% of each hit, and he calls two Ancient Knights at half health). Ancient Knights guard the courtyard. |
+| **The Lost Laboratory** | Under a small iron hut with a ladder: a quartz and iron hall with glass tanks (one still holds a Deep Sea Guardian), benches with brewing stands, iron cages, an office and a reactor room. Escaped experiments wander inside. |
+| **Sky Ruins** | Floating islands high above the land, with vines hanging below, a ruined quartz temple, smaller islands joined by broken bridges, and chests. |
+| **The Underground City** | A huge cavern deep underground with streets in a grid, stone houses (some fallen in), lamp posts and a tower in the plaza reaching the roof. A long stairway leads down from a ruined gateway on the surface. Knights, Void Stalkers and skeletons guard it. |
+| **Deserted Pirate Ships** | At sea: a dark wooden hull, two masts with tattered black sails, a crow's nest, a captain's cabin, cannons, a hold below, and a skeleton crew. |
+| **Cliff and swamp villages** | Houses on hillsides with steps down the slope; huts on stilts joined by boardwalks among lily pads. **Villagers** live there: right click one to trade (farmer, librarian, priest or butcher, each with their own trades). |
+
+**Secret bases**, each hidden in its own way:
+
+- **Waterfall Hideout:** a room in a hillside behind a curtain of falling water.
+- **Mountain Bunker:** an iron hatch near a mountain top; a ladder leads down to a bunker.
+- **Giant Tree Base:** a huge hollow tree with a door at its foot, a ladder inside and a treehouse in its crown.
+- **Hollow Mountain Base:** a tunnel in a mountainside leads into a great dome with a house and a field inside.
+- **Fake Lava Pool:** a pool of lava that isn't (the **Fake Lava** block). Step in and you drop into water, inside a base below.
+- **Hidden Library:** stairs go down from a small ruin and end at a wall of bookshelves. Walk up to it and it slides open.
+- **Bedrock Laboratory:** a lab at the bottom of the world, walled with bedrock. A narrow shaft with a ladder leads down to it from just under the surface.
+- **Ocean Floor Bunker:** a bunker of prismarine and glass on the sea floor. A dry glass tube with a ladder goes up to a little raft with a lantern.
+- **Abandoned Mine Base:** old tunnels with rails, supports and cobwebs, and the miners' base at the end. A shaft under a wooden headframe leads down.
+- **Village Underground Lab:** in a cliff village, one house's carpet hides a ladder down to a lab.
+
+The code is in `15zk_structs.js` (the framework, the big structures, the villages, the Fallen King, villagers and trading) and `15zl_bases.js` (the secret bases, Fake Lava and `/locate`).
+
+## Eight new biomes and eight new creatures (version 3.4)
+
+Worlds made from version 3.4 on use generator 3, which adds eight biomes placed by climate next to the others. Older worlds keep the land they were made with, so nothing already built moves.
+
+| Biome | What is there |
+|---|---|
+| **Crimsonwood Forest** | Dark red crimsonwood trees (some huge, with branches and hanging leaves), red leaves drifting down, a red mist at sunset. Ruins buried under the forest floor: a broken pillar and a vine-hung hole lead down to an old room with a chest. |
+| **Crystal Fields** | Open meadows of **Glowing Blue Grass**, blue orchids and crystal clusters, giant leaning crystals, and **crystal caves** underground (hollow rooms lined with crystal and crystal ore). |
+| **Frozen Hollow** | Snowy hollows with frozen trees, **frozen lakes**, **abandoned frozen villages** (broken huts of snow bricks and spruce, a frozen well, chests) and **Frost Ore** in the stone, which drops **Frost Shards**. |
+| **Ashlands** | **Black Ash** ground with basalt and magma, **volcanoes** with lava in their craters, **rivers of lava**, burnt trees and basalt spires. **Ash storms** roll in now and then: the sky goes dark and ash blows past (everyone sees the same storm). |
+| **Forgotten Jungle** | Tall jungle trees and giant 2x2 ones hung with vines, **overgrown temples** (stepped mossy pyramids with a chest inside), **ruined stone bridges**, and **hidden villages** of huts on stilts joined by rope bridges. |
+| **Dreamshroom Woods** | **Dream Moss**, giant glowing purple **Dreamshrooms** in a purple mist, glowing spores in the air, and **mushroom houses**. Dreamshroom caps drop **Dreamshroom Spores**: brew them at a brewing stand for a **Potion of Night Vision**. |
+| **Bone Valley** | Hills covered in bone, **giant fossils** half buried in the ground, and **fossil caves** (a cavern with bone in the walls, a skeleton and a chest of **Ancient Relics**). |
+| **Abyssal Reef** | Parts of the deep ocean where the floor drops a long way, covered in **glowing coral**, with **giant sunken ruins** of prismarine and sea lanterns. |
+
+The new creatures (spawn eggs and `/summon` work for all of them):
+
+- **Moss Golem**: an old stone golem overgrown with moss, now and then in woods by day. It fights monsters near it and throws them in the air. It only fights you if you hit it. Takes a quarter less damage.
+- **Cave Merchant**: a rare trader deep underground (you hear him humming in the dark). Right click him to trade: he sells things for emeralds (diamonds, golden apples, ender pearls, name tags, Night Vision potions...) and buys what you dig up (coal, iron, gold, bones, Frost Shards, crystal shards; an Ancient Relic is worth 8 emeralds). Each merchant has his own trades.
+- **Void Stalker**: a purple shadow at night in the Crimsonwood, the jungle, Bone Valley, the Dreamshroom Woods and the Frozen Hollow. It teleports behind you, and away when hit. Its hits weaken you.
+- **Crystal Beetle**: a harmless glowing beetle with crystals on its back (Crystal Fields and Crystal Forests). Drops crystal shards.
+- **Ash Walker**: a charred walker of the Ashlands, out by day too. Its hits set you on fire.
+- **Deep Sea Guardian**: guards the Abyssal Reef. It keeps its distance, charges a beam for two seconds (you see it go from purple to yellow) and fires it for 6 damage.
+- **Dream Fox**: a lavender fox of the Dreamshroom Woods. Tame it with **Sweet Berries**; it follows you and fights for you.
+- **Ancient Knight**: a knight in old armour in the Crimsonwood and Bone Valley at night. Strong, and its armour takes 40% of every hit. Sometimes drops an Ancient Relic.
+
+New blocks and items: Crimsonwood logs, planks (they work in every wooden recipe) and leaves, Glowing Blue Grass, Frost Ore, Black Ash, Dream Moss, Dreamshroom caps and plants, glowing cyan and pink coral, Frost Shards, Dreamshroom Spores, the Potion of Night Vision and Ancient Relics. Four crystal shards make a Blue Crystal block. The code is in `15zi_biomes.js` (the biomes) and `15zj_mobs3.js` (the creatures).
+
 ## Realms (version 3.3)
 
 A Realm is a server world that stays online when its host leaves. To make one, open a world to a server (**Open to Server** in the pause menu, or **Host a Server**) and set **Realm** to **On**. Players join it with its address like any server.
@@ -275,7 +331,8 @@ A Realm is a server world that stays online when its host leaves. To make one, o
 - **Nobody is on:** anyone who has played on the Realm can open it again. Join it from the server list as usual; if nobody is hosting, your game opens it from your copy and hosts it. If two people open it at the same moment, the second one joins the first.
 - **Copies that went separate ways** (two people played it at different times without meeting) can't be merged. When you join a Realm whose world doesn't contain your copy's latest changes, your copy is kept as a Singleplayer world called "... (your copy)".
 - The Realm lives only in the players' browsers, so if nobody who has played it opens it, it isn't online. There is no server of ours involved: it runs on Photon like any other server.
-- The code is in `15zh_realms.js`.
+- **Coming back keeps your things** (3.4): leaving and joining back gives you what you had: inventory, armour, off-hand item, XP, health, position and dimension. Everyone's latest player data is shared with everyone on the Realm every few seconds, and the host sends its own when it leaves, so this works when someone else has taken over hosting or when the Realm is opened again from a copy.
+- The code is in `15zh_realms.js` and `15zhk_keep.js`.
 
 ## The sea update (version 3.2)
 
@@ -301,7 +358,7 @@ Every player builds the world from the seed on their own computer, so players on
 
 ## Accounts
 
-Sign in with a name and a password: **Options > Profile > Sign In**. You need to be signed in to join a server (you can host without one).
+Sign in with a name and a password: press **Sign In** under your character on the title screen (or **Options > Profile > Sign In**). Once you are signed in, the button shows your name; press it to sign out. You need to be signed in to join or host a server.
 
 - **How it works:** there is no account server (the game runs from GitHub Pages and Photon), so your account is worked out from your name and password. PBKDF2-SHA-256 with 200,000 rounds turns them into a P-256 key pair. The same name and password give the same account on any device. Upper and lower case in the name don't matter.
 - **Servers remember you:** the first time you join a server, it stores your name with your public key in its world save. Every later join must carry a fresh signature from the matching private key. That signature is tied to that server's room, its host and the time, and can only be used once. Someone joining with your name but a different password is turned away: *"The name ... is already registered on this server with a different password."* They can't get your inventory, items, position or operator powers there.
@@ -496,6 +553,11 @@ python3 build.py
 | `15zf0_poolface.js`, `15zf_pool.js` | The Poolrooms: the noclip glitch, the tiled maze, the exit, the Watchers |
 | `15zg_sea.js` | The sea update: squid, fish, the Megalodon and the Kraken, their swimming, scares and boss bars |
 | `15zh_realms.js` | Realms: copies of the world for everyone, hosting handed over when the host leaves, opening a Realm from your copy |
+| `15zhk_keep.js` | Keeping your things: the full player save, Realm players' data shared between everyone, the Sign In button |
+| `15zi_biomes.js` | The eight new biomes: their blocks, land, trees, structures, weather and loot |
+| `15zj_mobs3.js` | The eight new creatures: models, skins, behaviour, the Cave Merchant's trades, where they spawn |
+| `15zk_structs.js` | Big structures (the Fallen Kingdom, the Lost Laboratory, Sky Ruins, the Underground City, pirate ships), villages, the Fallen King, villagers and trading |
+| `15zl_bases.js` | The secret bases, Fake Lava and `/locate` |
 | `16_guard.js` | Anti-cheat |
 
 ## Coming next
