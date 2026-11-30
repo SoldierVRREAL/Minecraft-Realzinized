@@ -194,7 +194,7 @@ function battleTag(p){return '  ['+(MG_NAMES[p.bm]||'Battle')+(p.bm==='tumble'?'
 // a hosted Battle server keeps its listing current as rounds start and end
 setInterval(()=>{if(!SRV.hosting||SRV.mode!=='battle'||!net||!SRV.cfg)return;const p=srvProps();const sig=[p.bm,p.cp,p.rl,p.tt,p.gm,p.gc,p.st,p.mp,p.pl].join('|');if(sig!==SRV.bsig){SRV.bsig=sig;net.tr.setProps&&net.tr.setProps(p);}},1500);
 async function srvStart(cfg,where,game,wid,onErr){const app=store('mcr_appid');if(!app){onErr('Set your Photon App ID first (Photon Settings).');return;}readName();readOptions();
-  const battle=game==='battle'||game==='br'||game==='tumble'||game==='glide';if(battle){SET.mode=game;store('bb_set',JSON.stringify(SET));writeOptions();game='battle';}
+  const battle=game==='battle'||game==='br'||game==='tumble'||game==='glide'||game==='pvp';if(battle){SET.mode=game;store('bb_set',JSON.stringify(SET));writeOptions();game='battle';}
   let meta=null;if(game==='survival'){meta=where==='pause'?SURV.meta:wid&&wid!=='__new'?worldList().find(w=>w.id===wid):null;if(!meta&&where!=='pause')meta=newWorldMeta('Server World','','survival');SURV.lastWorld=meta&&meta.id;}
   SRV.icon=await makeIcon(meta&&meta.thumb)||'';SRV.mode=game;SRV.cfg=cfg;
   const n=new PhotonNet(app,cfg.region,game,myName,{create:{name:cfg.room,max:cfg.max,props:srvProps()}});

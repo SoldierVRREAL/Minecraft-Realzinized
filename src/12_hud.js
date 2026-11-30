@@ -38,14 +38,14 @@ function drawHUD(){
   // name tags: lobby shows everyone; in Battle they are hidden until Showdown reveals the survivors
   for(const e of ents){if(e===player||!e.alive)continue;
     if(MATCH.state==='lobby'){if(dist(camPos,e.pos)<64)nameTagMC(e,e.ready?'#77ff77':'#ffffff');}
-    else if(MATCH.mode==='battle'&&MATCH.showdown)nameTagMC(e,PLAYER_COLORS[e.color%16]);
+    else if((MATCH.mode==='battle'||MATCH.mode==='pvp')&&MATCH.showdown)nameTagMC(e,MATCH.mode==='pvp'&&e.team!=null&&typeof TEAM_COL!=='undefined'?TEAM_COL[e.team][1]:PLAYER_COLORS[e.color%16]);
     else if(MATCH.mode==='battle'&&dist(camPos,e.pos)<6&&!e.effects.invis&&los(camPos,eye(e)))nameTag(e);}
   if(MATCH.mode==='survival'&&MATCH.state==='play'){survNameTags();drawGadgetHUD();drawMobHUD();}
   if(MATCH.state==='lobby')drawLobbyHud();
   else if(showDebug){}
   else if(MATCH.mode==='br')drawBRHud();
   else if(MG_MODES[MATCH.mode])mgHudTop();
-  else if(MATCH.mode!=='survival')drawBattleTop();
+  else if(MATCH.mode!=='survival'&&MATCH.mode!=='pvp')drawBattleTop();
   // kill feed
   // kill messages and chat share the console chat area: left side, just above the HUD, newest at the bottom
   {const G=hudGeom(),x0=Math.round(W*.05),lh=20,lines=[];for(let i=feed.length-1;i>=0;i--)lines.push([feed[i].txt,'#ffffff',Math.min(1,feed[i].t)]);

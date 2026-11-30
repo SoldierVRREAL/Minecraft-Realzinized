@@ -1,6 +1,16 @@
 // ================= Version number and the update log ("What's New" on the title screen) =================
-const GAME_VER='3.6';
+const GAME_VER='3.8';
 const NEWS=[
+ ['3.8','November 29, 2026',[
+   'PookieG PvP (Mini Games > Battle): a new PvP mini game with bots offline, or online on a Battle server.',
+   'PookieG\'s Arena: a huge cyan arena with bridges over a void moat, towers to climb, places to hide, a spectator platform and a ranked 1v1 pad. Play Free for All, 1v1, 2v2 or Red vs Blue. Every kill sets off a burst of cyan.',
+   'Training Area: target dummies show the damage of every hit, and the screen shows your combo and damage per second.',
+   'Ten games: Sumo, Box Fight, Bridge Battles (first to 3 goals), SkyWars, Bed Wars (with a shop and generators), Build Fight, Crystal Training, Combo Duel (first to 25 hits) and Parkour PvP.',
+   'Teammates can\'t hurt each other, and the bots leave their own team alone.']],
+ ['3.7','November 29, 2026',[
+   'Laptop Optimizer (Options > Video Settings): when the game starts to struggle it lowers the resolution a little, then the render distance, then the particles, to keep things smooth, and it gives them back when there is room again (never above your own settings). On battery it caps the game at 60 fps to save power.',
+   'Optimize for This Device... (Video Settings) looks at your graphics chip and your computer, picks the graphics settings that suit it and turns the Laptop Optimizer on.',
+   'Fixed: the Cave Merchant\'s and villagers\' trade windows can be clicked now (the game let go of the mouse for the Waypoints window but not for these).']],
  ['3.6','November 28, 2026',[
    'Waypoints: press B (or Waypoints in the game menu), type a name like Home and press Add here. The waypoint shows on your screen with its name and how far away it is; when it is behind you, an arrow at the edge of the screen points the way.',
    'Give each waypoint a colour, rename it, hide it or delete it. Turn them all off with Show on screen. In Creative, Go takes you there.',

@@ -9,7 +9,7 @@
 //   it (it takes a quarter of a second), and it stops all damage from melee hits and arrows coming from the front, pushing melee
 //   attackers back. An axe hit disables a raised shield for 5 seconds. Shields wear out (336 uses' worth).
 // - The 1.9 damage values: swords 4-7, axes 7-9, and so on (ItemSword / ItemAxe / ItemTool attack damage + 1).
-const javaCombat=()=>MATCH.mode==='battle'||MATCH.mode==='br';
+const javaCombat=()=>MATCH.mode==='battle'||MATCH.mode==='br'||MATCH.mode==='pvp';
 Object.assign(N,{SHB:62});
 const J_TIERS={wood:0,golden:0,stone:1,iron:2,diamond:3};
 const J_DMG={sword:[4,5,6,7],axe:[7,9,9,9],pickaxe:[2,3,4,5],shovel:[2.5,3.5,4.5,5.5]};

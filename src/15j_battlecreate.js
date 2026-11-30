@@ -75,7 +75,7 @@ function bcRows(){const br=BC.mode==='br',on=BC.online;
     {k:'comp',t:'btn',label:'Create Competitive',fn:()=>bcCreate(true)}];}
 function bcCfg(){if(!BC.cfg)BC.cfg=srvDefaults(true);return BC.cfg;}
 // ---- open / close ----
-function openBC(mode,ret,join){initAudio();readName();BC.join=!!join;BC.jround=clamp(+store('mcr_jround')||0,0,3);bmHide();BC.mode=['br','tumble','glide'].includes(mode)?mode:'battle';BC.ret=ret||'mini';BC.cfg=srvDefaults(true);BC.pub=BC.cfg.pub!==false;BC.invite=!!BC.cfg.wl;
+function openBC(mode,ret,join){initAudio();readName();BC.join=!!join;BC.jround=clamp(+store('mcr_jround')||0,0,3);bmHide();BC.mode=['br','tumble','glide','pvp'].includes(mode)?mode:'battle';BC.ret=ret||'mini';BC.cfg=srvDefaults(true);BC.pub=BC.cfg.pub!==false;BC.invite=!!BC.cfg.wl;
   BC.online=ret==='mp'||!!store('mcr_appid');BC.status='';BC.err=false;BC.busy=false;
   show('menu');if(!miniOpen)showMini(true);$('menuList').classList.add('hidden');show('bcPanel');$('splash').style.visibility='hidden';bcSnap();
   const rows=bcRows();BC.sel=rows.findIndex(r=>r.k==='casual'||r.k==='jcasual');bcRender();
@@ -173,7 +173,7 @@ const compHidesBats=()=>SET.comp&&MATCH.state==='play'&&player&&player.alive;
 const BM={tab:'create',sel:0,browse:null,rooms:null,err:null,rep:0,search:null};
 const BM_TABS=[['create','Create'],['join','Join'],['friends','Friends']];
 function bmOpen(tab,mode){initAudio();readName();bcReset();show('menu');if(!miniOpen)showMini(true);$('menuList').classList.add('hidden');$('splash').style.visibility='hidden';
-  show('bmPanel');BM.tab=tab||'create';BM.sel=Math.max(0,['battle','br','tumble','glide'].indexOf(mode));bmTabChanged();}
+  show('bmPanel');BM.tab=tab||'create';BM.sel=Math.max(0,['battle','br','tumble','glide','pvp'].indexOf(mode));bmTabChanged();}
 function bmHide(){hide('bmPanel');hide('bmSearch');bmBrowseStop();if(BM.search){clearTimeout(BM.search.to);BM.search=null;}}
 function bmBack(){sfx('click');bmHide();$('splash').style.visibility='';$('menuList').classList.remove('hidden');showMini(true);}
 function bmBrowseStop(){if(BM.browse){BM.browse.close();BM.browse=null;}}
@@ -188,10 +188,10 @@ setInterval(()=>{if(!online||!net)return;const me=myName.toLowerCase();const now
 function bmFriendGames(){if(!BM.rooms)return [];const rec=new Set(recentPlayers());rec.delete(myName.toLowerCase());
   return BM.rooms.filter(r=>r.p&&r.p.m==='battle'&&+r.p.pub&&r.p.v===GAME_VERSION).map(r=>{const pl=String(r.p.pl||'').split('\n').filter(Boolean);const friends=pl.filter(n=>rec.has(n.toLowerCase()));
     return {r,friends};}).filter(x=>x.friends.length).sort((a,b)=>b.friends.length-a.friends.length);}
-function bmRows(){if(BM.tab==='friends')return bmFriendGames().map(x=>({friend:x}));return [{mode:'battle'},{mode:'br'},{mode:'tumble'},{mode:'glide'}];}
+function bmRows(){if(BM.tab==='friends')return bmFriendGames().map(x=>({friend:x}));return [{mode:'battle'},{mode:'br'},{mode:'tumble'},{mode:'glide'},{mode:'pvp'}];}
 // each game's icon: crossed swords (Battle), a bow (Battle Royale), a shovel crossed with a snowball (Tumble), a pair of elytra wings (Glide)
 const bmIcon=(mode,sc)=>{const S=sc||GS,c=mkCanvas(16*S,16*S),g=c.getContext('2d');g.imageSmoothingEnabled=false;const D=(ic,flip,x=0,y=0,w=16)=>{if(!ic)return;g.save();if(flip){g.translate(16*S,0);g.scale(-1,1);}g.drawImage(ic,x*S,y*S,w*S,w*S);g.restore();};
-  if(mode==='glide')D(glideIcon());else if(mode==='tumble'){D(ICONS.diamond_shovel);D(ICONS.snowball,false,7,7,9);}else if(mode==='br')D(ICONS.bow);else{D(ICONS.diamond_sword);D(ICONS.diamond_sword,true);}return c;};
+  if(mode==='pvp'&&typeof pvpIcon==='function')D(pvpIcon());else if(mode==='glide')D(glideIcon());else if(mode==='tumble'){D(ICONS.diamond_shovel);D(ICONS.snowball,false,7,7,9);}else if(mode==='br')D(ICONS.bow);else{D(ICONS.diamond_sword);D(ICONS.diamond_sword,true);}return c;};
 function bmRender(){const T=$('bmTabs');T.textContent='';
   for(const [k,label] of BM_TABS){const b=document.createElement('button');b.className='bmTab'+(k===BM.tab?' on':'');b.appendChild(pxCanvas(label,GS,k===BM.tab?'#404040':'#606060',false));b.setAttribute('aria-pressed',String(k===BM.tab));
     b.addEventListener('click',()=>{if(BM.tab!==k){BM.tab=k;sfx('click');bmTabChanged();}});T.appendChild(b);}
@@ -210,7 +210,7 @@ function bmRender(){const T=$('bmTabs');T.textContent='';
 function bmActivate(){const row=bmRows()[BM.sel];if(!row)return;sfx('click');
   if(row.friend){const r=row.friend.r;bmHide();$('splash').style.visibility='';$('menuList').classList.remove('hidden');const reg=homeRegion();srvJoin(r.name+(reg!=='us'?':'+reg:''),r.name);return;}
   if(BM.tab==='join')openBC(row.mode,'tabs',true);else openBC(row.mode,'tabs');}
-function bmOpenMode(m){bmOpen('create',m);BM.sel=Math.max(0,['battle','br','tumble','glide'].indexOf(m));bmRender();}
+function bmOpenMode(m){bmOpen('create',m);BM.sel=Math.max(0,['battle','br','tumble','glide','pvp'].indexOf(m));bmRender();}
 // ---- Join Casual / Join Competitive: find a matching public game ----
 function bmSearchShow(){const t=$('bmSearchT');t.textContent='';t.appendChild(pxCanvas('Searching for games',GS,'#ffffff',true));setPrompts('prompts',[['B','Cancel',bmSearchCancel]]);}
 function bmSearchCancel(){sfx('click');if(BM.search){clearTimeout(BM.search.to);BM.search=null;}bmBrowseStop();hide('bmSearch');openBC(BC.mode,'tabs',true);}
