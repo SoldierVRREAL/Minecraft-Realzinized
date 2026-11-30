@@ -267,6 +267,37 @@ Every block, item, mob and armour texture now comes from the resource pack or is
 - **Screens:** the furnace flame and the arrows in the furnace and the crafting table come from the pack's furnace screen.
 - If you load a newer resource pack that has its own picture for one of these items, the pack's picture is used.
 
+## PookieG PvP (version 3.8)
+
+A new mini game: **Mini Games > Battle > PookieG PvP**. Pick the **Game**, the **Teams** (for the Arena) and the number of **Bots**, then press Create. Untick Online Game to play offline against bots; tick it to host a Battle server that others can join.
+
+| Game | How you win |
+|---|---|
+| PookieG's Arena | A huge cyan arena: a crater of stepped walls, a raised middle ringed by a void moat with four bridges, towers with ladders, walls and pillars to hide behind, a glass spectator platform overhead (you watch from there when you are out) and a ranked duel pad. Free for All, 1v1 Duel (on the ranked pad), 2v2 or Red vs Blue. Last one (or last team) standing. |
+| Training Area | Eight target dummies in iron and diamond armour. They don't die and heal when left alone. Damage numbers float up from every hit; the top of the screen shows your combo and damage per second. Leave from the game menu. |
+| Sumo | Fists only and no damage: knock everyone off the platform. |
+| Box Fight | A glass box with cover. Stone sword, bow and planks to build with. |
+| Bridge Battles | Red vs Blue on two islands. Build across and drop into the other team's goal. First to 3 goals. You come back when you fall. |
+| SkyWars | An island and a chest each, better loot in the middle. |
+| Bed Wars | Two or four teams. Iron and gold come from the generator at your base, emeralds from the middle; right click the emerald block at your base to shop. Break the other beds. Without a bed you don't come back. |
+| Build Fight | A big platform and stacks of blocks. |
+| Crystal Training | Cyan crystals appear around the arena. Hit them with your sword (1 point) or an arrow (2 points); quick hits in a row add a combo bonus. 90 seconds. |
+| Combo Duel | No damage. First to land 25 hits. |
+| Parkour PvP | A jump course over the void with gold checkpoints. Punch the others off. First to the diamond finish. |
+
+In the building games you can only break blocks that players place (wool, planks, end stone, glass, obsidian, ladders) and the beds. Teammates can't hurt each other. The arenas were made for this game.
+
+The code is in `15zo_pvp.js`.
+
+## Laptop Optimizer (version 3.7)
+
+Two new buttons in **Options > Video Settings**:
+
+- **Laptop Optimizer: ON/OFF.** While you play, it checks the frame rate every two seconds. If the game is running slowly, it lowers the resolution 10% at a time (down to half), then the render distance (down to 3 chunks), then the particles. When the game runs smoothly again, it gives them back one step at a time, never above your own settings. The button shows what it has changed, for example *ON (70% res, 5 chunks)*. On battery (where the browser can tell), it caps the game at 60 fps to save power and lifts the cap when you plug in; your saved setting doesn't change. It is off by default. When it is on, the "Running slowly" tip doesn't appear.
+- **Optimize for This Device...** reads the name of the graphics chip and looks at the computer's processor cores and memory. It then picks the settings: Potato for very basic chips, Low and Balanced for most laptops' built-in graphics, High for strong built-in graphics (Iris, Apple M-series), and High or PEAK for a graphics card. It also turns the optimizer on.
+
+The code is in `15zn_optimizer.js`.
+
 ## Waypoints (version 3.6)
 
 Press **B** (or **Waypoints** in the game menu) to open your waypoints. Type a name (like *Home*), pick a colour and press **Add here** to mark where you are standing.
@@ -569,6 +600,8 @@ python3 build.py
 | `15zk_structs.js` | Big structures (the Fallen Kingdom, the Lost Laboratory, Sky Ruins, the Underground City, pirate ships), villages, the Fallen King, villagers and trading |
 | `15zl_bases.js` | The secret bases, Fake Lava and `/locate` |
 | `15zm_waypoints.js` | Waypoints: markers and distances on screen, the list (B) |
+| `15zn_optimizer.js` | The Laptop Optimizer and Optimize for This Device |
+| `15zo_pvp.js` | PookieG PvP: the arena, the ten games, the Bed Wars shop |
 | `16_guard.js` | Anti-cheat |
 
 ## Coming next
