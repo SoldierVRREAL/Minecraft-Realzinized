@@ -289,6 +289,23 @@ In the building games you can only break blocks that players place (wool, planks
 
 The code is in `15zo_pvp.js`.
 
+## Windows app
+
+The game also comes as a Windows program. It is the same game as the website, in its own window, and it works offline (online play needs the internet as usual).
+
+- **Minecraft-realzanized-Setup-<version>.exe** installs it for the current user (no administrator needed), adds Start menu and desktop shortcuts, and appears in Settings > Apps for uninstalling. Running a newer installer updates the game in place.
+- **Minecraft-realzanized-<version>-win-x64.zip** is a portable copy: unzip it anywhere and run `Minecraft realzanized.exe`.
+
+Worlds and settings are saved in `%APPDATA%\Minecraft realzanized`. They stay there if you uninstall, and both the installed and the portable copy use them. The app keeps its own saves, separate from the website's (a browser keeps those to itself).
+
+**F11** (or **Alt+Enter**) toggles fullscreen. The developer tools can't be opened in the app. On laptops with two graphics chips, the app uses the stronger one. Links to websites open in your normal browser.
+
+**Updates.** Put your website's address (for example `https://your-name.github.io/minecraft-realzanized/`) in `desktop/update-url.txt` before building, or in the `update-url.txt` next to the installed `.exe`. Each time the app starts, it checks that address. When the website has a newer version, the app downloads it in the background and asks to restart. This keeps app players on the same version as website players, which servers require. If no address is set, the app plays the version it came with.
+
+The program is not code-signed, so the first time it runs Windows SmartScreen may say "Windows protected your PC": press **More info**, then **Run anyway**.
+
+**Building it.** Run `./build-windows.sh` (on Windows in Git Bash; it also works on macOS and Linux, and Wine isn't needed). It needs Node.js 18 or newer and Python 3, and `makensis` from NSIS for the installer (without NSIS it makes the portable zip only). The results are in `desktop/dist/`. The app's code is `desktop/main.js` (Electron), the installer script is `desktop/build/installer.nsi`, and `desktop/build/afterPack.js` sets the `.exe`'s icon and version details.
+
 ## Laptop Optimizer (version 3.7)
 
 Two new buttons in **Options > Video Settings**:
@@ -603,6 +620,7 @@ python3 build.py
 | `15zn_optimizer.js` | The Laptop Optimizer and Optimize for This Device |
 | `15zo_pvp.js` | PookieG PvP: the arena, the ten games, the Bed Wars shop |
 | `16_guard.js` | Anti-cheat |
+| `desktop/` | The Windows app (Electron): `main.js`, the installer script and the icon; built by `build-windows.sh` |
 
 ## Coming next
 
